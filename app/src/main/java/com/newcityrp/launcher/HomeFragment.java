@@ -19,6 +19,8 @@ import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 
+import java.util.Objects;
+
 public class HomeFragment extends Fragment {
 
     private HttpClient httpClient;
@@ -141,7 +143,7 @@ public class HomeFragment extends Fragment {
 
     private void fetchGameFileURLs() {
         httpClient.fetchData(
-            "mobile/update.json",
+            "mobile/update_new.json",
             new HttpClient.DataCallback() {
                 @Override
                 public void onSuccess(JSONObject data) {
@@ -162,7 +164,7 @@ public class HomeFragment extends Fragment {
 
                 @Override
                 public void onFailure(String error) {
-                    getActivity().runOnUiThread(() -> {
+                    requireActivity().runOnUiThread(() -> {
                         logManager.logError("HomeFragment: error on fetchGameFileURLs", error);
                         alertManager.showAlert("Network error. check your internet connection.", AlertManager.AlertType.ERROR);
                     });

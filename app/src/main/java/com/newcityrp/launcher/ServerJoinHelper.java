@@ -36,47 +36,47 @@ public class ServerJoinHelper {
             boolean fastConnect = sharedPreferences.getBoolean("fastconnect", false);
             boolean modifyMode = sharedPreferences.getBoolean("modifymode", false); // Default to false
 
-            // Create the JSON object
-            JSONObject settingsJson = new JSONObject();
-            JSONObject clientJson = new JSONObject();
-            JSONObject serverJson = new JSONObject();
-            JSONObject launcherJson = new JSONObject();
+            String settingsBuffer = "# by RJRYT for New City Roleplay\n\n" +
+                    "[client]\n" +
+                    "host = " + server.getIp() + "\n" +
+                    "port = " + server.getPort() + "\n" +
+                    "name = " + nickName + "\n" +
+                    "autoaim = " + (autoaim ? "1" : "0") + "\n" +
+                    "password = " + serverPass + "\n\n" +
+                    "[debug]\n" +
+                    "debug = false\n" +
+                    "online = true\n\n" +
+                    "[gui]\n" +
+                    "Font = Arial.ttf\n" +
+                    "FontSize = 30.0\n" +
+                    "FontOutline = 2\n" +
+                    "ChatPosX = 325.0\n" +
+                    "ChatPosY = 25.0\n" +
+                    "ChatSizeX = 1150.0\n" +
+                    "ChatSizeY = 220.0\n" +
+                    "ChatMaxMessages = " + numStrings + "\n" +
+                    "HealthBarWidth = 60.0\n" +
+                    "HealthBarHeight = 10.0\n" +
+                    "androidkeyboard = 0\n" +
+                    "VoiceChatEnable = " + voice + "\n" +
+                    "fps = " + displayFps + "\n" +
+                    "FPSLimit = " + fpsLimit + "\n";
 
-            // Populate the server details
-            serverJson.put("ip", server.getIp());
-            serverJson.put("port", server.getPort());
-            serverJson.put("password", serverPass);
-
-            // Populate the launcher details
-            launcherJson.put("nickname", nickName);
-            launcherJson.put("autoaim", autoaim);
-            launcherJson.put("timestamp", timestamp);
-            launcherJson.put("displayfps", displayFps);
-            launcherJson.put("fpslimit", fpsLimit);
-            launcherJson.put("numstrings", numStrings);
-            launcherJson.put("voice", voice);
-            launcherJson.put("fastconnect", fastConnect);
-            launcherJson.put("modifymode", modifyMode);
-
-            // Combine into the main JSON structure
-            clientJson.put("server", serverJson);
-            settingsJson.put("client", clientJson);
-            settingsJson.put("launcher", launcherJson);
-
-            // Save JSON to SAMP/settings.json
-            saveSettingsToFile(settingsJson);
+            // Save JSON to SAMP/settings.ini
+            saveSettingsToFile(settingsBuffer);
 
             // Proceed to start the game
             Intent intent = new Intent(context, GTASA.class);
-            intent.putExtra("begi_otsyda", "fdfef8itfh94t6ywefgiewfwrdi");
             context.startActivity(intent);
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
+
+
     // Save settings to a JSON file
-    private void saveSettingsToFile(JSONObject settingsJson) throws IOException {
+    private void saveSettingsToFile(String settingsContent) throws IOException {
     // Define the SAMP directory path
     File sampDirectory = new File(context.getExternalFilesDir(null), "SAMP");
 
@@ -86,13 +86,13 @@ public class ServerJoinHelper {
     }
 
     // Define the settings file within the SAMP directory
-    File settingsFile = new File(sampDirectory, "settings.json");
+    File settingsFile = new File(sampDirectory, "settings.ini");
 
     // Write the JSON object to the file
     try (FileWriter writer = new FileWriter(settingsFile)) {
         try {
-            writer.write(settingsJson.toString(4)); // Pretty print with an indent of 4 spaces
-        } catch (JSONException e) {
+            writer.write(settingsContent);
+        } catch (IOException e) {
             e.printStackTrace();
         }
     }

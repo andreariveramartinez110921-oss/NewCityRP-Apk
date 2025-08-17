@@ -168,12 +168,12 @@ public class GameFileUpdateActivity extends AppCompatActivity {
                     public void onError(String error) {
                         runOnUiThread(() -> {
                             downloadErrorText.setText(error+ " We recommend to restart the app");
-                            downloadProgressBar.setVisibility(View.GONE);
-                            downloadStatusText.setVisibility(View.GONE);
-                            currentFileText.setVisibility(View.GONE);
-                            downloadSpeedText.setVisibility(View.GONE);
-                            estimatedTimeText.setVisibility(View.GONE);
-                            downloadSizeText.setVisibility(View.GONE);
+//                            downloadProgressBar.setVisibility(View.GONE);
+//                            downloadStatusText.setVisibility(View.GONE);
+//                            currentFileText.setVisibility(View.GONE);
+//                            downloadSpeedText.setVisibility(View.GONE);
+//                            estimatedTimeText.setVisibility(View.GONE);
+//                            downloadSizeText.setVisibility(View.GONE);
                             downloadHelper.shutdown();
                         });
                     }

@@ -228,7 +228,7 @@ class DownloadHelper {
             if (dataFiles != null) allFiles.addAll(dataFiles);
 
             fetchFilesFromUrl(sampUrl, sampFiles -> {
-                if (sampFiles != null) allFiles.addAll(sampFiles);
+                //if (sampFiles != null) allFiles.addAll(sampFiles);
 
                 List<FileData> missingFiles = new ArrayList<>();
                 for (FileData file : allFiles) {
@@ -236,6 +236,7 @@ class DownloadHelper {
                     String fileGpu = file.getGpu();
 
                     if (!localFile.exists()) {
+                        loger.logDebug("getMissingFilesAndSizes: Check: Name: ", file.getName(), " Exist: ", localFile.exists(), " GPU: ", fileGpu, " Gpu supported: ", isGpuSupported(fileGpu));
                         // Check if the file is compatible with the device's GPU
                         if (fileGpu.equals("all") || isGpuSupported(fileGpu)) {
                             loger.logDebug("getMissingFilesAndSizes: missing file: ",file.getName());
@@ -320,6 +321,8 @@ class DownloadHelper {
                     urlConnection.setRequestMethod("GET");
                     urlConnection.connect();
 
+                    loger.logDebug("Starting download for file: ", file.getName() + ", URL: " + file.getUrl() + ", Status: " + urlConnection.getResponseCode());
+                    
                     if (urlConnection.getResponseCode() == HttpURLConnection.HTTP_OK) {
                         InputStream inputStream = urlConnection.getInputStream();
                         FileOutputStream outputStream = new FileOutputStream(localFile);
@@ -469,7 +472,9 @@ class DownloadHelper {
                         loger.logDebug("checkUpdates: sampStatus: ",sampStatus);
                         boolean updateNeeded = !dataStatus || !sampStatus;
                         loger.logDebug("checkUpdates: updateNeeded: ",updateNeeded);
-                        callback.onResult(updateNeeded);
+                        loger.logDebug("checkUpdates: updateNeeded: ",!dataStatus);
+//                        callback.onResult(updateNeeded);
+                        callback.onResult(!dataStatus);
                     }
                 });
             }

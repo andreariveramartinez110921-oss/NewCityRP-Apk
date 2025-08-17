@@ -72,6 +72,7 @@ public class LogManager {
 
     // Log error message with a single String
     public void logError(String error) {
+        Log.e("NEWCITYRP-ERROR", error);
         writeLog("ERROR: " + error);
     }
 
@@ -82,6 +83,7 @@ public class LogManager {
             message.append(error).append(" ");
         }
         writeLog(message.toString().trim());
+        Log.e("NEWCITYRP-ERROR", message.toString().trim());
     }
 
     // Log error message with multiple parameters (Objects)
@@ -91,10 +93,12 @@ public class LogManager {
             message.append(error).append(" ");
         }
         writeLog(message.toString().trim());
+        Log.e("NEWCITYRP-ERROR", message.toString().trim());
     }
 
     // Log general message with a single String
     public void logInfo(String info) {
+        Log.i("NEWCITYRP-INFO", info);
         writeLog("INFO: " + info);
     }
 
@@ -105,6 +109,7 @@ public class LogManager {
             message.append(info).append(" ");
         }
         writeLog(message.toString().trim());
+        Log.i("NEWCITYRP-INFO", message.toString().trim());
     }
 
     // Log general message with multiple parameters (Objects)
@@ -114,10 +119,12 @@ public class LogManager {
             message.append(info).append(" ");
         }
         writeLog(message.toString().trim());
+        Log.i("NEWCITYRP-INFO", message.toString().trim());
     }
 
     // Log assert message
     public void logAssert(String message) {
+        Log.i("NEWCITYRP-ASSERT", message);
         writeLog("ASSERT: " + message);
     }
 
@@ -127,6 +134,7 @@ public class LogManager {
             message.append(msg).append(" ");
         }
         writeLog(message.toString().trim());
+        Log.i("NEWCITYRP-ASSERT", message.toString().trim());
     }
 
     public void logAssert(Object... messages) {
@@ -135,10 +143,12 @@ public class LogManager {
             message.append(msg).append(" ");
         }
         writeLog(message.toString().trim());
+        Log.i("NEWCITYRP-ASSERT", message.toString().trim());
     }
 
     // Log warn message
     public void logWarn(String message) {
+        Log.w("NEWCITYRP-WARN", message);
         writeLog("WARN: "+ message);
     }
 
@@ -148,6 +158,7 @@ public class LogManager {
             message.append(msg).append(" ");
         }
         writeLog(message.toString().trim());
+        Log.w("NEWCITYRP-WARN", message.toString().trim());
     }
 
     public void logWarn(Object... messages) {
@@ -156,10 +167,12 @@ public class LogManager {
             message.append(msg).append(" ");
         }
         writeLog(message.toString().trim());
+        Log.w("NEWCITYRP-WARN", message.toString().trim());
     }
 
     // Log verbose message
     public void logVerbose(String message) {
+        Log.v("NEWCITYRP-VERBOSE", message);
         writeLog("VERBOSE: "+ message);
     }
 
@@ -169,6 +182,7 @@ public class LogManager {
             message.append(msg).append(" ");
         }
         writeLog(message.toString().trim());
+        Log.v("NEWCITYRP-VERBOSE", message.toString().trim());
     }
 
     public void logVerbose(Object... messages) {
@@ -177,10 +191,12 @@ public class LogManager {
             message.append(msg).append(" ");
         }
         writeLog(message.toString().trim());
+        Log.v("NEWCITYRP-VERBOSE", message.toString().trim());
     }
 
     // Log debug message
     public void logDebug(String message) {
+        Log.d("NEWCITYRP-DEBUG", message);
         writeLog("DEBUG: "+ message);
     }
 
@@ -190,6 +206,7 @@ public class LogManager {
             message.append(msg).append(" ");
         }
         writeLog(message.toString().trim());
+        Log.d("NEWCITYRP-DEBUG", message.toString().trim());
     }
 
     public void logDebug(Object... messages) {
@@ -198,5 +215,6 @@ public class LogManager {
             message.append(msg).append(" ");
         }
         writeLog(message.toString().trim());
+        Log.d("NEWCITYRP-DEBUG", message.toString().trim());
     }
 }

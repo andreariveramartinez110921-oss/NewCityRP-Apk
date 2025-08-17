@@ -7,21 +7,21 @@ plugins {
 
 android {
     namespace 'com.newcityrp.launcher'
-    compileSdk 33
+    compileSdk 34
     
     defaultConfig {
         applicationId "com.newcityrp.launcher"
-        minSdk 21
-        targetSdk 33
+        minSdk 26
+        targetSdk 34
         versionCode 1
         versionName "1.0-beta"
         
         vectorDrawables { 
             useSupportLibrary true
         }
-        
+
         ndk {
-            abiFilters 'armeabi-v7a'
+            abiFilters 'armeabi-v7a', 'arm64-v8a'
         }
     }
 
@@ -33,12 +33,42 @@ android {
             keyPassword "newcityrp"
         }
     }
-    
+
     buildTypes {
-        release {
-            minifyEnabled true
+        debug {
+            debuggable true
+            jniDebuggable true
+            minifyEnabled false
+
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.release
+        }
+        release {
+            debuggable false
+            jniDebuggable false
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+        all{
+            multiDexEnabled true
+        }
+    }
+
+    packagingOptions {
+        jniLibs {
+            excludes += ['META-INF/*']
+        }
+        resources {
+            excludes += ['META-INF/*']
+        }
+    }
+
+    ndkVersion '26.2.11394342'
+
+    externalNativeBuild {
+        cmake {
+            path "src/main/cpp/CMakeLists.txt"
         }
     }
 
@@ -49,7 +79,7 @@ android {
 
     buildFeatures {
         viewBinding true
-        
+        prefab true // Required for native dependencies
     }
     
 }
@@ -62,4 +92,7 @@ dependencies {
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
     implementation("androidx.appcompat:appcompat:1.6.1")
     implementation("com.google.code.gson:gson:2.8.9")
+    implementation("com.joom.paranoid:paranoid-gradle-plugin:0.3.14")
+    implementation('com.bytedance.android:shadowhook:1.0.9')
+    implementation('com.intuit.sdp:sdp-android:1.1.0')
 }

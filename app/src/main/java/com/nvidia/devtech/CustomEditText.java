@@ -23,7 +23,7 @@ public class CustomEditText extends EditText {
     @Override
     public boolean onKeyPreIme(int keyCode, KeyEvent event) {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
-            //((NvEventQueueActivity)mContext).onEventBackPressed();
+            ((NvEventQueueActivity)mContext).onEventBackPressed();
             return true;
         }
         return false;

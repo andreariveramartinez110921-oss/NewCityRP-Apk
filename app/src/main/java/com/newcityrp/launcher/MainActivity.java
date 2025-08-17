@@ -13,6 +13,8 @@ import android.os.Bundle;
 import android.os.Build;
 import android.os.Environment;
 import android.provider.Settings;
+import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 import android.content.Context;
 import androidx.annotation.NonNull;
@@ -50,7 +52,6 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-
         permissionLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(),
             this::onPermissionsResult
@@ -77,13 +78,13 @@ public class MainActivity extends AppCompatActivity {
         // Set up ViewPager2 adapter
         ViewPagerAdapter adapter = new ViewPagerAdapter(this);
         viewPager.setAdapter(adapter);
-        
+
         //default page
         viewPager.setCurrentItem(2);
         bottomNavigationView.setSelectedItemId(R.id.nav_home);
-        
+
         bottomNavigationView.setOnNavigationItemSelectedListener(item -> {
-            
+
             if (item.getItemId() == R.id.nav_info) {
                 viewPager.setCurrentItem(0);
                 return true;
@@ -99,7 +100,7 @@ public class MainActivity extends AppCompatActivity {
             } else if (item.getItemId() == R.id.nav_settings) {
                 viewPager.setCurrentItem(4);
                 return true;
-            } 
+            }
             return false;
         });
 
@@ -131,13 +132,20 @@ public class MainActivity extends AppCompatActivity {
         GLSurfaceView glSurfaceView = new GLSurfaceView(this);
         glSurfaceView.setEGLContextClientVersion(2); // Optional: for OpenGL ES 2.0
         glSurfaceView.setRenderer(new AppRenderer()); // Set the custom renderer
-        //setContentView(glSurfaceView);
-        
+//        setContentView(glSurfaceView);
+
+        String gpuRenderer = GpuInfoHelper.getGpuRenderer();
+        logManager.logDebug("Detected GPU:", gpuRenderer);
+
+        SharedPreferences preferences = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        SharedPreferences.Editor editor = preferences.edit();
+        editor.putString(KEY_GPU_INFO, gpuRenderer);
+        editor.apply();
 
         if(permissionHelper.arePermissionsGranted()) {
             if (!isNetworkAvailable()) {
                 showNetworkDialog();
-            } 
+            }
             else if(!utilManager.isGameFilesDownloaded(this)) {
                 Intent intent = new Intent(MainActivity.this, GameDataSelectionActivity.class);
                 startActivity(intent);
@@ -244,6 +252,7 @@ public class MainActivity extends AppCompatActivity {
             SharedPreferences.Editor editor = preferences.edit();
             editor.putString(KEY_GPU_INFO, gpuInfo);
             editor.apply();
+            logManager.logDebug("onSurfaceCreated: GPU: ", gpuInfo);
         }
 
         @Override
