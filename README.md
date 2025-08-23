@@ -9,7 +9,7 @@ This APK is a custom client for the New City Roleplay server. It allows players 
 ## Requirements
 
 - Android Studio
-- Java Development Kit (JDK)
+- Java Development Kit (JDK 17)
 - Android SDK
 - SA-MP Server (New City Roleplay)
 

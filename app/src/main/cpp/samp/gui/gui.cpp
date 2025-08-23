@@ -82,22 +82,25 @@ bool UI::initialize()
     m_playerTabList->setMaxSize(UISettings::dialogMaxSize());
     m_playerTabList->setVisible(false);
 
-    label = new Label(" ", ImColor(1.0f, 1.0f, 1.0f), true, UISettings::fontSize() / 2);
+    label = new Label(" ", ImColor(0.529f, 0.808f, 0.922f), true, UISettings::fontSize() / 4);
     pUI->addChild(label);
 
-    label2 = new Label(" ", ImColor(1.0f, 1.0f, 1.0f), true, UISettings::fontSize() / 2);
+    label2 = new Label(" ", ImColor(0.529f, 0.808f, 0.922f), true, UISettings::fontSize() / 4);
     pUI->addChild(label2);
 
-    label3 = new Label(" ", ImColor(1.0f, 1.0f, 1.0f), true, UISettings::fontSize() / 2);
+    label3 = new Label(" ", ImColor(0.529f, 0.808f, 0.922f), true, UISettings::fontSize() / 4);
     pUI->addChild(label3);
 
-    label4 = new Label(" ", ImColor(1.0f, 1.0f, 1.0f), true, UISettings::fontSize() / 2);
+    label4 = new Label(cryptor::create("V1.0-beta").decrypt(), ImColor(0.529f, 0.808f, 0.922f), true, UISettings::fontSize() / 4);
     pUI->addChild(label4);
+
+    float size_font = 23.0f;
+    label4->setPosition(ImVec2(pUI->ScaleX(2.0f), pUI->ScaleY(1080.0f - size_font)));
 
     // mem
     Label* d_label1;
 
-    d_label1 = new Label(cryptor::create("SA:MP Mobile 2.10").decrypt(), ImColor(1.0f, 1.0f, 1.0f), true, UISettings::fontSize() / 3);
+    d_label1 = new Label(cryptor::create("NewCityRP Launcher").decrypt(), ImColor(0.529f, 0.808f, 0.922f), true, UISettings::fontSize() / 3);
     this->addChild(d_label1);
     d_label1->setPosition(ImVec2(3.0, 3.0));
 
@@ -237,7 +240,9 @@ void UI::renderDebug()
     char szStrMem[64];
     char szStrPos[64];
 
-    ImVec2 pos = ImVec2(pUI->ScaleX(40.0f), pUI->ScaleY(1080.0f - UISettings::fontSize() * 10));
+    float spacing = UISettings::fontSize() * 0.8f;
+
+    ImVec2 pos = ImVec2(pUI->ScaleX(40.0f), pUI->ScaleY(1080.0f - spacing * 10));
 
     static float fps = 120.f;
     static auto lastTick = CTimer::m_snTimeInMillisecondsNonClipped;
@@ -263,7 +268,7 @@ void UI::renderDebug()
              TextureDatabaseRuntime::storedTexels / (1024 * 1024)
     );
 
-    pos = ImVec2(pUI->ScaleX(40.0f), pUI->ScaleY(1080.0f - UISettings::fontSize() * 9));
+    pos = ImVec2(pUI->ScaleX(40.0f), pUI->ScaleY(1080.0f - spacing * 9.5));
 
     label2->setText(&szStrMem[0]);
     label2->setPosition(pos);
@@ -271,18 +276,18 @@ void UI::renderDebug()
     if (pGame->FindPlayerPed()->m_pPed)
     {
         snprintf(&szStrPos[0], sizeof(szStrPos), "POS: %.2f, %.2f, %.2f", pGame->FindPlayerPed()->m_pPed->m_matrix->m_pos.x, pGame->FindPlayerPed()->m_pPed->m_matrix->m_pos.y, pGame->FindPlayerPed()->m_pPed->m_matrix->m_pos.z);
-        pos = ImVec2(pUI->ScaleX(40.0f), pUI->ScaleY(1080.0f - UISettings::fontSize() * 8));
+        pos = ImVec2(pUI->ScaleX(40.0f), pUI->ScaleY(1080.0f - spacing * 9));
         label3->setText(&szStrPos[0]);
         label3->setPosition(pos);
     }
     //Log("pools = %d mem = %d", GetPedPoolGta()->GetNoOfUsedSpaces(), totalAllocatedMB);
-    char debugPools[20];
-    snprintf(&debugPools[0], sizeof(debugPools), "Build alpha 0.1.0");
-    float size_font = 23.0f;
-    pos = ImVec2(pUI->ScaleX(2.0f), pUI->ScaleY(1080.0f - size_font));
+    // char debugPools[20];
+    // snprintf(&debugPools[0], sizeof(debugPools), "V1.0-beta");
+    // float size_font = 23.0f;
+    // pos = ImVec2(pUI->ScaleX(2.0f), pUI->ScaleY(1080.0f - size_font));
 
-    label4->setText(&debugPools[0]);
-    label4->setPosition(pos);
+    // label4->setText(&debugPools[0]);
+    // label4->setPosition(pos);
 }
 
 void UI::PushToBufferedQueueTextDrawPressed(uint16_t textdrawId)
