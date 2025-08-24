@@ -286,10 +286,13 @@ void DoInitStuff()
 }
 
 extern "C" {
+    JNIEXPORT void JNICALL Java_com_newcityrp_launcher_GTASA_main(JNIEnv *pEnv, jobject thiz)
+    {
+        FLog("Main Called");
+    }
 	JNIEXPORT void JNICALL Java_com_newcityrp_launcher_GTASA_initializeSAMP(JNIEnv *pEnv, jobject thiz)
 	{
 		pJavaWrapper = new CJavaWrapper(pEnv, thiz);
-
 	}
 	JNIEXPORT void JNICALL Java_com_newcityrp_launcher_GTASA_onInputEnd(JNIEnv *pEnv, jobject thiz, jbyteArray str)
 	{
@@ -306,7 +309,7 @@ extern "C" {
 				pJavaWrapper->HideKeyboard();
 		}
 	}
-	JNIEXPORT void JNICALL Java_com_samp_mobile_game_ui_dialog_DialogManager_sendDialogResponse(JNIEnv* pEnv, jobject thiz, jint i3, jint i, jint i2, jbyteArray str)
+	JNIEXPORT void JNICALL Java_com_newcityrp_launcher_DialogManager_sendDialogResponse(JNIEnv* pEnv, jobject thiz, jint i3, jint i, jint i2, jbyteArray str)
 	{
 		jboolean isCopy = true;
 

@@ -18,4 +18,8 @@
     <color name="errorTextColor">#B71C1C</color>
     <color name="infoTextColor">#0D47A1</color>
     <color name="successTextColor">#1B5E20</color>
+
+    <color name="gradient1">#ffce0e03</color>
+    <color name="gradient2">#fff75514</color>
+    <color name="white">#ffffffff</color>
 </resources>
