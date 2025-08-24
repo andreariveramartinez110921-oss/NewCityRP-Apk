@@ -22,4 +22,8 @@
     <color name="gradient1">#ffce0e03</color>
     <color name="gradient2">#fff75514</color>
     <color name="white">#ffffffff</color>
+
+    <color name="progress_gray">#FFD8D8D8</color>
+    <color name="progress_gray_dark">#FF383838</color>
+    <color name="default_blue_light">#ff33b5e5</color>
 </resources>

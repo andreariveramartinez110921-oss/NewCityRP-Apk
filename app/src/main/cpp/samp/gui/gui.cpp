@@ -95,14 +95,14 @@ bool UI::initialize()
     pUI->addChild(label4);
 
     float size_font = 23.0f;
-    label4->setPosition(ImVec2(pUI->ScaleX(2.0f), pUI->ScaleY(1080.0f - size_font)));
+    label4->setPosition(ImVec2(pUI->ScaleX(40.0f), pUI->ScaleY(1080.0f - size_font)));
 
     // mem
     Label* d_label1;
 
     d_label1 = new Label(cryptor::create("NewCityRP Launcher").decrypt(), ImColor(0.529f, 0.808f, 0.922f), true, UISettings::fontSize() / 3);
     this->addChild(d_label1);
-    d_label1->setPosition(ImVec2(3.0, 3.0));
+    d_label1->setPosition(ImVec2(pUI->ScaleX(40.0f), 3.0));
 
     //InitHudLogo();
     // ==== version ==== //
