@@ -54,7 +54,7 @@
         <item name="android:buttonStyle">@style/OutlinedCurvedButton</item>
     </style>
 
-       <style name="AppThemeGame" parent="@style/Theme.AppCompat.Light">
+    <style name="AppThemeGame" parent="@style/Theme.AppCompat.Light">
         <item name="android:windowContentOverlay">@null</item>
         <item name="android:windowFullscreen">true</item>
         <item name="colorAccent">@color/colorAccent</item>

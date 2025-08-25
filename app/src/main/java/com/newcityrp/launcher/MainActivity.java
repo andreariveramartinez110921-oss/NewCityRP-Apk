@@ -1,33 +1,20 @@
 package com.newcityrp.launcher;
 
-import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageInfo;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
-import android.net.Uri;
-import android.Manifest;
 import android.os.Bundle;
-import android.os.Build;
-import android.os.Environment;
-import android.provider.Settings;
-import android.view.View;
-import android.widget.FrameLayout;
 import android.widget.Toast;
 import android.content.Context;
-import androidx.annotation.NonNull;
 import android.content.SharedPreferences;
 import javax.microedition.khronos.opengles.GL10;
 import android.opengl.GLSurfaceView;
 import javax.microedition.khronos.egl.EGLConfig;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
-import androidx.viewpager.widget.PagerAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import java.util.Map;
@@ -204,20 +191,16 @@ public class MainActivity extends AppCompatActivity {
 
     // Show a dialog when there is no network connection
     private void showNetworkDialog() {
-        new AlertDialog.Builder(this, R.style.CustomAlertDialog)
+        new CustomDialog(this)
             .setMessage("Network is unavailable. Do you want to restart the app?")
             .setCancelable(false)
-            .setPositiveButton("Yes", new DialogInterface.OnClickListener() {
-                public void onClick(DialogInterface dialog, int id) {
-                    // Restart the activity if Yes is clicked
-                    restartActivity();
-                }
+            .setPositiveButton("Yes", vi -> {
+                // Restart the activity if Yes is clicked
+                restartActivity();
             })
-            .setNegativeButton("No", new DialogInterface.OnClickListener() {
-                public void onClick(DialogInterface dialog, int id) {
-                    // Close the app if No is clicked
-                    finish(); // This will close the app
-                }
+            .setNegativeButton("No", vi -> {
+                // Close the app if No is clicked
+                finish(); // This will close the app
             })
             .show();
     }

@@ -9,8 +9,8 @@
      android:orientation="vertical">
 
     <ImageView
-         android:layout_height="100dp"
-         android:layout_width="100dp"
+         android:layout_height="150dp"
+         android:layout_width="150dp"
          android:layout_marginBottom="20dp"
          android:src="@drawable/logoround"
          android:id="@+id/appLogo" />

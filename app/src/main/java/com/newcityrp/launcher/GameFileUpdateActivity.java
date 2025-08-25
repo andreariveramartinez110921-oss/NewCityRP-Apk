@@ -1,21 +1,14 @@
 package com.newcityrp.launcher;
 
-import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.WindowManager;
-import android.widget.Button;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.os.AsyncTask;
-import android.view.View;
 import android.widget.Toast;
 import androidx.annotation.Nullable;
-import android.content.DialogInterface;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-
-import java.util.List;
 
 public class GameFileUpdateActivity extends AppCompatActivity {
 
@@ -109,16 +102,17 @@ public class GameFileUpdateActivity extends AppCompatActivity {
 
     @Override
     public void onBackPressed() {
-        new AlertDialog.Builder(this, R.style.CustomAlertDialog)
+        new CustomDialog(this)
             .setMessage("Are you sure you want to cancel the download?")
             .setCancelable(false)
-            .setPositiveButton("Yes", new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface dialog, int id) {
-                    finish();
-                }
+            .setPositiveButton("Yes", vi -> {
+                finish();
+                Intent intent = new Intent(this, MainActivity.class);
+                startActivity(intent);
             })
-            .setNegativeButton("No", null)
+            .setNegativeButton("No", vi -> {
+                // Just dismiss
+            })
             .show();
     }
 

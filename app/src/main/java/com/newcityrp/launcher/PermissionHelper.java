@@ -8,15 +8,12 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
-import android.os.Environment;
 import android.widget.Toast;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.core.app.ActivityCompat;
 import java.util.Map;
-import android.util.Log;
 
 public class PermissionHelper {
 
@@ -41,7 +38,7 @@ public class PermissionHelper {
     }
 
     public void restartApp(Activity activity) {
-        Toast.makeText(activity, "Restarting",1).show();
+        Toast.makeText(activity, "Restarting", Toast.LENGTH_LONG).show();
     if (activity != null) {
         Intent intent = activity.getPackageManager().getLaunchIntentForPackage(activity.getPackageName());
         if (intent != null) {
@@ -70,16 +67,17 @@ public class PermissionHelper {
 
     private void showPermissionsDialog() {
         permissionDialogShown = true;
-
-        new AlertDialog.Builder(context, R.style.CustomAlertDialog)
+        new CustomDialog((Activity) context)
             .setTitle("Permissions Required")
             .setMessage("This app needs access to your microphone and notifications to work properly.")
             .setCancelable(false)
             .setOnDismissListener(dialog -> {
                 permissionDialogShown = false;
+            }) 
+            .setPositiveButton("Grant", v -> {
+                requestPermissions();
             })
-            .setPositiveButton("Grant", (dialog, which) -> requestPermissions())
-            .setNegativeButton("Deny", (dialog, which) -> {
+            .setNegativeButton("Deny", v -> {
                 alertManager.showAlert("Request cancelled. Exiting App", AlertManager.AlertType.ERROR);
                 callback.onPermissionsDenied();
             })
@@ -118,22 +116,24 @@ public class PermissionHelper {
     }
 
     private void showSettingsDialog() {
-        new AlertDialog.Builder(context, R.style.CustomAlertDialog)
-            .setTitle("Permissions Required")
-            .setMessage("You have denied some permissions permanently. Please go to settings to enable them.")
-            .setCancelable(false)
-            .setPositiveButton("Go to Settings", (dialog, which) -> {
-                Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        Uri.fromParts("package", context.getPackageName(), null));
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                context.startActivity(intent);
-            })
-            .setNegativeButton("Cancel", (dialog, which) -> {
-                alertManager.showAlert("Permissions Denied. Exiting app.", AlertManager.AlertType.ERROR);
-                callback.onPermissionsDenied();
-            })
-            .create()
-            .show();
+        new CustomDialog((Activity) context)
+                .setTitle("Permissions Required")
+                .setMessage("You have denied some permissions permanently. Please go to settings to enable them.")
+                .setCancelable(false)
+                .setOnDismissListener(dialog -> {
+                    permissionDialogShown = false;
+                })
+                .setPositiveButton("Go to Settings", v -> {
+                    Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.fromParts("package", context.getPackageName(), null));
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    context.startActivity(intent);
+                })
+                .setNegativeButton("Cancel", v -> {
+                    alertManager.showAlert("Permissions Denied. Exiting app.", AlertManager.AlertType.ERROR);
+                    callback.onPermissionsDenied();
+                })
+                .show();
     }
     
     public boolean arePermissionsGranted() {

@@ -10,16 +10,15 @@ import android.content.SharedPreferences;
 import android.view.LayoutInflater;
 import android.content.Context;
 import android.view.View;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.widget.Button;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 import org.json.JSONException;
 import org.json.JSONObject;
-import android.app.AlertDialog;
-import android.content.DialogInterface;
 import android.content.Intent;
-
-import java.util.Objects;
 
 public class HomeFragment extends Fragment {
 
@@ -39,6 +38,10 @@ public class HomeFragment extends Fragment {
         statusTextView = view.findViewById(R.id.statusTextView);
         updateGameButton = view.findViewById(R.id.updateGameButton);
         statustextbackground = (GradientDrawable) statusTextView.getBackground();
+
+        ImageView appLogo = view.findViewById(R.id.appLogo);
+        Animation pulse = AnimationUtils.loadAnimation(requireContext(), R.anim.pulse);
+        appLogo.startAnimation(pulse);
         
         httpClient = new HttpClient(requireContext());
         logManager = new LogManager(requireContext());
@@ -83,27 +86,20 @@ public class HomeFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 // Show confirmation dialog
-                new AlertDialog.Builder(getActivity(), R.style.CustomAlertDialog)
-                    .setTitle("Confirm Update")
-                    .setMessage("Are you sure you want to update the game files?")
-                    .setPositiveButton("Yes", new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
+                new CustomDialog(getActivity())
+                        .setTitle("Confirm Update")
+                        .setMessage("Are you sure you want to update the game files?")
+                        .setPositiveButton("Yes", vi -> {
                             Intent intent = new Intent(getActivity(), GameFileUpdateActivity.class);
                             startActivity(intent);
                             if (getActivity() instanceof MainActivity) {
                                 ((MainActivity) getActivity()).finishActivity();
                             }
-                        }
-                    })
-                    .setNegativeButton("No", new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                            // Close the dialog
-                            dialog.dismiss();
-                        }
-                    })
-                    .show();
+                        })
+                        .setNegativeButton("No", vi -> {
+                            // Just dismiss
+                        })
+                        .show();
             }
         });
         return view;
@@ -124,20 +120,30 @@ public class HomeFragment extends Fragment {
 
     private void updateGameStatusText() {
         String status = preferences.getString("update_status", "checking");
+
+        // Animate status change (crossfade + pop)
+        statusTextView.startAnimation(android.view.animation.AnimationUtils.loadAnimation(requireContext(), R.anim.fade_in));
+        statusTextView.startAnimation(android.view.animation.AnimationUtils.loadAnimation(requireContext(), R.anim.scale_pop));
+
         switch (status) {
-            
             case "need_to_update":
                 statusTextView.setText("Need to Update");
                 statusTextView.setTextColor(Color.RED);
                 statustextbackground.setStroke(2, Color.RED);
-                updateGameButton.setVisibility(View.VISIBLE);
+
+                if (updateGameButton.getVisibility() != View.VISIBLE) {
+                    updateGameButton.setVisibility(View.VISIBLE);
+                    updateGameButton.startAnimation(AnimationUtils.loadAnimation(requireContext(), R.anim.slide_up));
+                }
                 break;
+
             case "checking":
-                statusTextView.setText("Checking");
+                statusTextView.setText("Checking...");
                 statusTextView.setTextColor(Color.YELLOW);
                 statustextbackground.setStroke(2, Color.YELLOW);
                 updateGameButton.setVisibility(View.GONE);
                 break;
+
             case "ready_to_play":
                 statusTextView.setText("Ready to Play");
                 statusTextView.setTextColor(Color.GREEN);

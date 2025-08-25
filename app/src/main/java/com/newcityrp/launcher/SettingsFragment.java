@@ -138,10 +138,10 @@ public class SettingsFragment extends Fragment {
     }
 
     private void showDeleteConfirmationDialog() {
-        new AlertDialog.Builder(getContext(), R.style.CustomAlertDialog)
+        new CustomDialog(getContext())
             .setTitle("Delete Game Files")
             .setMessage("Are you sure you want to delete the game files? This action cannot be undone.")
-            .setPositiveButton("Delete", (dialog, which) -> deleteGameFiles())
+            .setPositiveButton("Delete", (dialog) -> deleteGameFiles())
             .setNegativeButton("Cancel", null)
             .setCancelable(false)
             .show();
