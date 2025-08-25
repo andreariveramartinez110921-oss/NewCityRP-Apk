@@ -1,16 +1,8 @@
 package com.newcityrp.launcher;
 
-import android.Manifest;
 import android.content.Context;
-import android.content.pm.PackageManager;
 import android.net.Uri;
-import android.os.Build;
-import android.os.Environment;
-import android.provider.Settings;
 import android.util.Log;
-
-import androidx.annotation.NonNull;
-import androidx.core.app.ActivityCompat;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -18,45 +10,145 @@ import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
+import java.io.FileOutputStream;
+import java.io.FileInputStream;
+import java.util.zip.ZipOutputStream;
+import java.util.zip.ZipEntry;
+
+import androidx.core.content.FileProvider;
+
 public class LogManager {
     private static final String TAG = "LogManager";
-    private static final String LOG_FOLDER_NAME = "NewCityRP/logs";
     private static final String LOG_FILE_NAME = "app_log.txt";
+    private static final String ZIP_FILE_NAME = "newcityrp_logs.zip";
     private File logFile;
+    private File logDirectory;
+    private File savedDirectory;
     private Context context;
+    private static LogManager instance;
+
+    // Singleton getter
+    public static synchronized LogManager getInstance(Context context) {
+        if (instance == null) {
+            instance = new LogManager(context.getApplicationContext()); // Use app context for longevity
+        }
+        return instance;
+    }
 
     public LogManager(Context context) {
         this.context = context;
-        createLogFile();
+        if (this.context == null) {
+            Log.e(TAG, "Context is null. File logging will be disabled. Using Logcat only.");
+            return;
+        }
+        setupDirectories();
+        rollLogIfNecessary();
+        createLogFileIfNeeded();
     }
 
-    // Create log file
-    private void createLogFile() {
-        if (isExternalStorageWritable()) {
-            File logDirectory = new File(Environment.getExternalStorageDirectory(), LOG_FOLDER_NAME);
-            if (!logDirectory.exists()) {
-                logDirectory.mkdirs(); // Create directory if it does not exist
+    // Export logs as ZIP + get sharable URI
+    public Uri exportLogs() {
+        if (logDirectory == null || !logDirectory.exists()) {
+            Log.e(TAG, "Log directory does not exist. Cannot export.");
+            return null;
+        }
+
+        File zipFile = new File(logDirectory, ZIP_FILE_NAME);
+        try {
+            zipDirectory(logDirectory, zipFile);
+            return FileProvider.getUriForFile(
+                    context,
+                    "com.newcityrp.launcher.fileprovider",
+                    zipFile
+            );
+        } catch (IOException e) {
+            Log.e(TAG, "Error exporting logs: " + e.getMessage());
+            return null;
+        }
+    }
+
+    // Zip helper
+    private void zipDirectory(File sourceDir, File zipFile) throws IOException {
+        try (ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(zipFile))) {
+            zipFiles(sourceDir, sourceDir.getName(), zos);
+        }
+    }
+
+    private void zipFiles(File sourceDir, String baseName, ZipOutputStream zos) throws IOException {
+        File[] files = sourceDir.listFiles();
+        if (files == null) return;
+
+        byte[] buffer = new byte[1024];
+        for (File file : files) {
+            if (file.isDirectory()) {
+                zipFiles(file, baseName + "/" + file.getName(), zos);
+                continue;
             }
-            logFile = new File(logDirectory, LOG_FILE_NAME);
+            if (file.getName().equals(ZIP_FILE_NAME)) continue; // Skip itself
+
+            try (FileInputStream fis = new FileInputStream(file)) {
+                zos.putNextEntry(new ZipEntry(baseName + "/" + file.getName()));
+                int length;
+                while ((length = fis.read(buffer)) > 0) {
+                    zos.write(buffer, 0, length);
+                }
+                zos.closeEntry();
+            }
+        }
+    }
+
+    // Setup dirs inside sandbox
+    private void setupDirectories() {
+        // ✅ Use sandbox external files dir
+        logDirectory = context.getExternalFilesDir("logs");
+        savedDirectory = new File(logDirectory, "saved");
+
+        if (logDirectory != null && !logDirectory.exists()) {
+            logDirectory.mkdirs();
+        }
+        if (savedDirectory != null && !savedDirectory.exists()) {
+            savedDirectory.mkdirs();
+        }
+    }
+
+    // Rotate log daily
+    private void rollLogIfNecessary() {
+        if (logDirectory == null) return;
+        logFile = new File(logDirectory, LOG_FILE_NAME);
+        if (logFile.exists()) {
+            long lastModified = logFile.lastModified();
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+            String fileDate = sdf.format(new Date(lastModified));
+            String currentDate = sdf.format(new Date());
+
+            if (!fileDate.equals(currentDate)) {
+                String archivedName = fileDate + "-" + LOG_FILE_NAME;
+                File archivedFile = new File(savedDirectory, archivedName);
+                if (logFile.renameTo(archivedFile)) {
+                    Log.i(TAG, "Log file rolled to: " + archivedFile.getAbsolutePath());
+                } else {
+                    Log.e(TAG, "Failed to roll log file.");
+                }
+            }
+        }
+    }
+
+    // Create log file if missing
+    private void createLogFileIfNeeded() {
+        if (logDirectory == null) return;
+        logFile = new File(logDirectory, LOG_FILE_NAME);
+        if (!logFile.exists()) {
             try {
-                if (!logFile.exists()) {
-                    logFile.createNewFile(); // Create log file if it does not exist
+                if (logFile.createNewFile()) {
+                    Log.i(TAG, "New log file created: " + logFile.getAbsolutePath());
                 }
             } catch (IOException e) {
                 Log.e(TAG, "Error creating log file: " + e.getMessage());
             }
-        } else {
-            Log.e(TAG, "External storage is not writable. Check permissions.");
         }
     }
 
-    // Check if external storage is writable
-    private boolean isExternalStorageWritable() {
-        String state = Environment.getExternalStorageState();
-        return Environment.MEDIA_MOUNTED.equals(state);
-    }
-
-    // Write log message to file
+    // Write logs
     private void writeLog(String message) {
         if (logFile != null) {
             String timeStamp = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date());
@@ -70,13 +162,12 @@ public class LogManager {
         }
     }
 
-    // Log error message with a single String
+    // Logging methods
     public void logError(String error) {
         Log.e("NEWCITYRP-ERROR", error);
         writeLog("ERROR: " + error);
     }
 
-    // Log error message with multiple Strings
     public void logError(String... errors) {
         StringBuilder message = new StringBuilder("ERROR: ");
         for (String error : errors) {
@@ -86,7 +177,6 @@ public class LogManager {
         Log.e("NEWCITYRP-ERROR", message.toString().trim());
     }
 
-    // Log error message with multiple parameters (Objects)
     public void logError(Object... errors) {
         StringBuilder message = new StringBuilder("ERROR: ");
         for (Object error : errors) {
@@ -96,13 +186,11 @@ public class LogManager {
         Log.e("NEWCITYRP-ERROR", message.toString().trim());
     }
 
-    // Log general message with a single String
     public void logInfo(String info) {
         Log.i("NEWCITYRP-INFO", info);
         writeLog("INFO: " + info);
     }
 
-    // Log general message with multiple Strings
     public void logInfo(String... infos) {
         StringBuilder message = new StringBuilder("INFO: ");
         for (String info : infos) {
@@ -112,7 +200,6 @@ public class LogManager {
         Log.i("NEWCITYRP-INFO", message.toString().trim());
     }
 
-    // Log general message with multiple parameters (Objects)
     public void logInfo(Object... infos) {
         StringBuilder message = new StringBuilder("INFO: ");
         for (Object info : infos) {
@@ -122,34 +209,9 @@ public class LogManager {
         Log.i("NEWCITYRP-INFO", message.toString().trim());
     }
 
-    // Log assert message
-    public void logAssert(String message) {
-        Log.i("NEWCITYRP-ASSERT", message);
-        writeLog("ASSERT: " + message);
-    }
-
-    public void logAssert(String... messages) {
-        StringBuilder message = new StringBuilder("ASSERT: ");
-        for (String msg : messages) {
-            message.append(msg).append(" ");
-        }
-        writeLog(message.toString().trim());
-        Log.i("NEWCITYRP-ASSERT", message.toString().trim());
-    }
-
-    public void logAssert(Object... messages) {
-        StringBuilder message = new StringBuilder("ASSERT: ");
-        for (Object msg : messages) {
-            message.append(msg).append(" ");
-        }
-        writeLog(message.toString().trim());
-        Log.i("NEWCITYRP-ASSERT", message.toString().trim());
-    }
-
-    // Log warn message
     public void logWarn(String message) {
         Log.w("NEWCITYRP-WARN", message);
-        writeLog("WARN: "+ message);
+        writeLog("WARN: " + message);
     }
 
     public void logWarn(String... messages) {
@@ -170,34 +232,9 @@ public class LogManager {
         Log.w("NEWCITYRP-WARN", message.toString().trim());
     }
 
-    // Log verbose message
-    public void logVerbose(String message) {
-        Log.v("NEWCITYRP-VERBOSE", message);
-        writeLog("VERBOSE: "+ message);
-    }
-
-    public void logVerbose(String... messages) {
-        StringBuilder message = new StringBuilder("VERBOSE: ");
-        for (String msg : messages) {
-            message.append(msg).append(" ");
-        }
-        writeLog(message.toString().trim());
-        Log.v("NEWCITYRP-VERBOSE", message.toString().trim());
-    }
-
-    public void logVerbose(Object... messages) {
-        StringBuilder message = new StringBuilder("VERBOSE: ");
-        for (Object msg : messages) {
-            message.append(msg).append(" ");
-        }
-        writeLog(message.toString().trim());
-        Log.v("NEWCITYRP-VERBOSE", message.toString().trim());
-    }
-
-    // Log debug message
     public void logDebug(String message) {
         Log.d("NEWCITYRP-DEBUG", message);
-        writeLog("DEBUG: "+ message);
+        writeLog("DEBUG: " + message);
     }
 
     public void logDebug(String... messages) {

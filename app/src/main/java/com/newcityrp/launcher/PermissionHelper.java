@@ -28,8 +28,6 @@ public class PermissionHelper {
     private boolean isMicrophonePermissionGranted = false;
     private boolean isNotificationPermissionGranted = false;
     public boolean permissionDialogShown = false;
-    public boolean allFilesPermsReqTriggered = false;
-
     public interface PermissionCallback {
         void onPermissionsGranted();
         void onPermissionsDenied();
@@ -40,37 +38,6 @@ public class PermissionHelper {
         this.permissionLauncher = permissionLauncher;
         this.alertManager = new AlertManager((Activity) context);
         this.callback = callback;
-    }
-
-    public void checkPermissionsForCreateFiles() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            if (!Environment.isExternalStorageManager()) {
-                requestAllFilesAccessPermission((Activity) context);
-            }
-        } else {
-            requestLegacyPermission((Activity) context);
-        }
-    }
-
-    // Request all files access permission
-    private void requestAllFilesAccessPermission(Activity activity) {
-        try {
-            if (activity != null) {
-                Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
-                Uri uri = Uri.fromParts("package", activity.getPackageName(), null);
-                intent.setData(uri);
-                allFilesPermsReqTriggered = true;
-                activity.startActivity(intent);
-            } else {
-                Log.e("PermissionError", "Activity reference is null");
-                Toast.makeText(activity, "Unable to access permission settings. Restarting the app...", Toast.LENGTH_SHORT).show();
-                restartApp(activity);
-            }
-        } catch (Exception e) {
-            Log.e("PermissionError", "Failed to request all files access permission", e);
-            Toast.makeText(activity, "An error occurred. Restarting the app...", Toast.LENGTH_SHORT).show();
-            restartApp(activity);
-        }
     }
 
     public void restartApp(Activity activity) {
@@ -85,11 +52,6 @@ public class PermissionHelper {
     }
 }
 
-    // Request legacy permission for Android 10 and below
-    private void requestLegacyPermission(Activity activity) {
-        ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 1);
-    }
-
     public void checkAndRequestPermissions() {
         isMicrophonePermissionGranted = ContextCompat.checkSelfPermission(
                 context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
@@ -101,10 +63,7 @@ public class PermissionHelper {
             if (!permissionDialogShown) {
                 showPermissionsDialog();
             }
-        } else if(!areFileAccessGranted()){
-            checkPermissionsForCreateFiles();
-            
-        }else{
+        } else{
             callback.onPermissionsGranted();
         }
     }
@@ -114,7 +73,7 @@ public class PermissionHelper {
 
         new AlertDialog.Builder(context, R.style.CustomAlertDialog)
             .setTitle("Permissions Required")
-            .setMessage("This app needs access to your microphone, notifications, and files to work properly.")
+            .setMessage("This app needs access to your microphone and notifications to work properly.")
             .setCancelable(false)
             .setOnDismissListener(dialog -> {
                 permissionDialogShown = false;
@@ -140,7 +99,6 @@ public class PermissionHelper {
 
         if (isMicrophonePermissionGranted && isNotificationPermissionGranted) {
             alertManager.showAlert("All permissions granted!", AlertManager.AlertType.INFO);
-            checkPermissionsForCreateFiles();
             callback.onPermissionsGranted();
         } else {
             handlePermissionDenial();
@@ -188,15 +146,7 @@ public class PermissionHelper {
             notificationGranted = NotificationManagerCompat.from(context).areNotificationsEnabled();
         }
 
-        // Check for all files access (special permission on Android 11+)
-        boolean fileAccessGranted;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            fileAccessGranted = Environment.isExternalStorageManager();
-        } else {
-            fileAccessGranted = ActivityCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
-        }
-
-        return voiceGranted && notificationGranted && fileAccessGranted;
+        return voiceGranted && notificationGranted;
     }
     
     public boolean areVoiceAndNotifyGranted() {
@@ -211,23 +161,4 @@ public class PermissionHelper {
 
         return voiceGranted && notificationGranted;
     }
-    
-    public boolean areFileAccessGranted() {
-       
-        // Check for all files access (special permission on Android 11+)
-        boolean fileAccessGranted;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            fileAccessGranted = Environment.isExternalStorageManager();
-        } else {
-            fileAccessGranted = ActivityCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
-        }
-
-        return fileAccessGranted;
-    }
 }
-
-
-
-
-
-

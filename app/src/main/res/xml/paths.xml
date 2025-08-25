@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<paths>
-    <external-path
-        name="."
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- App sandbox external storage (/storage/emulated/0/Android/data/...) -->
+    <external-files-path
+        name="external_files"
         path="." />
+
+    <!-- Explicit logs dir inside external files -->
+    <external-files-path
+        name="logs"
+        path="logs/" />
+
 </paths>

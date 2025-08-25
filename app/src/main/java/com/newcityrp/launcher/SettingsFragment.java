@@ -1,9 +1,12 @@
 package com.newcityrp.launcher;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -11,7 +14,6 @@ import androidx.fragment.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.CompoundButton;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -24,8 +26,14 @@ public class SettingsFragment extends Fragment {
     private SharedPreferences preferences;
     private UtilManager utilManager;
 
+    private LogManager logManager;
+
+    private static final String PREF_DEBUG_MODE = "debug_mode_enabled";
+
     private final int[] fpsValues = {30, 60, 90};
     private final int[] chatStringValues = {5, 10, 15};
+
+    boolean isDebugEnabled = false;
 
     @Nullable
     @Override
@@ -33,6 +41,9 @@ public class SettingsFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_settings, container, false);
         preferences = requireActivity().getSharedPreferences("AppSettings", Context.MODE_PRIVATE);
         utilManager = new UtilManager(requireActivity());
+        logManager = LogManager.getInstance(requireContext());
+
+        isDebugEnabled = preferences.getBoolean(PREF_DEBUG_MODE, false);
 
         // Set up toggles
         setupToggle(view, R.id.toggleAutoaim, "autoaim", true);
@@ -56,6 +67,34 @@ public class SettingsFragment extends Fragment {
             public void onClick(View v) {
                 showDeleteConfirmationDialog();
             }
+        });
+
+        // Conditional UI: In your settings layout, have a Button for export
+        LinearLayout layoutExportLogs = view.findViewById(R.id.layoutExportLogs);
+        layoutExportLogs.setVisibility(isDebugEnabled ? View.VISIBLE : View.GONE);
+        Button exportButton = view.findViewById(R.id.buttonExportLogs);
+        exportButton.setOnClickListener(v -> {
+            Uri logsUri = logManager.exportLogs(); // Assuming logManager is your instance
+            if (logsUri != null) {
+                Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                shareIntent.setType("application/zip");
+                shareIntent.putExtra(Intent.EXTRA_STREAM, logsUri);
+                shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(Intent.createChooser(shareIntent, "Share Logs"));
+            } else {
+                Toast.makeText(requireContext(), "Failed to export logs", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        // Long-press to toggle debug mode (add to a View like settings button)
+        TextView textSettingsTitle = view.findViewById(R.id.textSettingsTitle);
+        textSettingsTitle.setOnLongClickListener(v -> {
+            boolean newState = !isDebugEnabled;
+            preferences.edit().putBoolean(PREF_DEBUG_MODE, newState).apply();
+            Toast.makeText(requireContext(), "Debug mode " + (newState ? "enabled" : "disabled"), Toast.LENGTH_SHORT).show();
+            layoutExportLogs.setVisibility(newState ? View.VISIBLE : View.GONE);
+            isDebugEnabled = newState;
+            return true;
         });
 
         return view;
@@ -109,16 +148,17 @@ public class SettingsFragment extends Fragment {
     }
 
     private void deleteGameFiles() {
-        File gameFilesDir = new File(requireContext().getExternalFilesDir(null), "");
-        
+        File filesDir = requireContext().getExternalFilesDir(null);
+        if (filesDir == null) {
+            showToast("External storage not available. Cannot delete files.");
+            return;
+        }
+        File gameFilesDir = new File(filesDir, ""); // This is the 'files' dir; adjust if you mean a subdir like "gtasa" for SA-MP
+
         if (deleteDirectory(gameFilesDir)) {
-            SharedPreferences.Editor editor = preferences.edit();
-            editor.remove("gameType"); 
-            editor.apply();
             showToast("Game files deleted successfully.");
             utilManager.launchMainActivityFreshly(requireActivity());
         } else {
-            // Show an error message
             showToast("Failed to delete game files.");
         }
     }

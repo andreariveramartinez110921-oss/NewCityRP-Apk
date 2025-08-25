@@ -123,7 +123,7 @@
             android:textSize="28sp"
             android:textColor="@color/textColorPrimary"
             android:layout_weight="1"
-            android:text="@string/settings_use_android_keyboard" />
+            android:text="@string/settings_android_keyboard" />
 
         <Switch
             android:layout_height="wrap_content"
@@ -223,6 +223,35 @@
             android:layout_height="wrap_content"
             android:textColor="@color/textColorPrimary"
             android:text="@string/settings_delete_game"
+            android:textSize="20sp"
+            style="@style/OutlinedCurvedButton" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/layoutExportLogs"
+        android:layout_height="wrap_content"
+        android:layout_width="match_parent"
+        android:gravity="center_vertical"
+        android:padding="8dp"
+        android:visibility="invisible"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_height="wrap_content"
+            android:layout_width="0dp"
+            android:textSize="28sp"
+            android:layout_weight="1"
+            android:textColor="@color/textColorPrimary"
+            android:id="@+id/textExportLogs"
+            android:text="Export Logs" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonExportLogs"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/textColorPrimary"
+            android:text="@string/settings_export_logs"
             android:textSize="20sp"
             style="@style/OutlinedCurvedButton" />
 

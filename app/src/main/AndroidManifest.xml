@@ -2,114 +2,49 @@
 
 <manifest 
     xmlns:android="http://schemas.android.com/apk/res/android">
-   
-    <!-- Allows the app to prevent the phone from going to sleep. -->
-    <uses-permission
-        android:name="android.permission.WAKE_LOCK" />
-    <!-- Allows the app to view information about Wi-Fi networking, such as whether Wi-Fi is enabled and name of connected Wi-Fi devices. -->
-    <uses-permission
-        android:name="android.permission.ACCESS_WIFI_STATE" />
-    <!-- Allows the app to write the contents of your shared storage. -->
-    <uses-permission
-        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
-        android:maxSdkVersion="29" />
-    <uses-permission
-        android:name="android.permission.WRITE_MEDIA_STORAGE"
-        android:maxSdkVersion="29" />
-    <!-- Allows the app to create network sockets and use customised network protocols. The browser and other applications provide means to send data to the Internet, so this permission is not required to send data to the Internet. -->
-    <uses-permission
-        android:name="android.permission.INTERNET" />
-    <!-- Allows the app to control the vibrator. -->
-    <uses-permission
-        android:name="android.permission.VIBRATE" />
-    <!-- Allows the app to view information about network connections such as which networks exist and are connected. -->
-    <uses-permission
-        android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Can check if you have a license for this app from Google Play. -->
-    <uses-permission
-        android:name="com.android.vending.CHECK_LICENSE" />
-    <!-- Allows the app to get the list of accounts known by the phone. This may include any accounts created by applications that you have installed. -->
-    <uses-permission
-        android:name="android.permission.GET_ACCOUNTS" />
-    <!-- Allows the app to view the configuration of the Bluetooth on the phone and to make and accept connections with paired devices. -->
-    <uses-permission
-        android:name="android.permission.BLUETOOTH" />
-    <!-- This app can record audio using the microphone while the app is in use. -->
-    <uses-permission
-        android:name="android.permission.RECORD_AUDIO" />
-    <!-- Allows the app to modify global audio settings such as volume and which speaker is used for output. -->
-    <uses-permission
-        android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <!-- This app can appear on top of other apps or other parts of the screen. This may interfere with normal app usage and change the way that other apps appear. -->
-    <uses-permission
-        android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <!-- Allows the app to read the contents of your shared storage. -->
-    <uses-permission
-        android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32" />
-    <!-- Allows the app to receive packets sent to all devices on a Wi-Fi network using multicast addresses, not just your phone. It uses more power than the non-multicast mode. -->
-    <uses-permission
-        android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
-    <uses-permission
-        android:name="android.permission.THREAD_PRIORITY_BACKGROUND" />
-    <!-- Allows the app to make use of foreground services. -->
-    <uses-permission
-        android:name="android.permission.FOREGROUND_SERVICE"
-        android:minSdkVersion="28" />
-    <!-- Allows the app to end background processes of other apps. This may cause other apps to stop running. -->
-    <uses-permission
-        android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
-    <!-- Allows an application to request installation of packages. -->
-    <uses-permission
-        android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <!-- Allows an application to request deletion of packages. -->
-    <uses-permission
-        android:name="android.permission.REQUEST_DELETE_PACKAGES" />
-    <!-- Allows the app to have itself started as soon as the system has finished booting. This can make it take longer to start the phone and allow the app to slow down the overall phone by always running. -->
-    <uses-permission
-        android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Allows the app to view and modify all downloads initiated by any app on the system. -->
-    <uses-permission
-        android:name="android.permission.ACCESS_ALL_DOWNLOADS" />
-    <uses-permission
-        android:name="android.permission.WRITE_INTERNAL_STORAGE" />
-    <uses-permission 
-        android:name="android.permission.POST_NOTIFICATIONS" />
-    
-     <!-- Allows an application to request installation of packages. -->
-    <uses-permission-sdk-23
-        android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <uses-permission-sdk-23
-        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
-        android:minSdkVersion="30" />
-    <!-- Allows the app to show notifications -->
-    <uses-permission-sdk-23
-        android:name="android.permission.POST_NOTIFICATIONS"
-        android:minSdkVersion="33" />
 
-    <uses-feature
-        android:glEsVersion="0x20000" />
-    <uses-feature
-        android:name="android.hardware.touchscreen"
-        android:required="false" />
-    <!-- Allows the app to retrieve its install referrer information. -->
-    <uses-permission
-        android:name="com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE" />
-    
-    <application 
-        android:allowBackup="true" 
+    <!-- Core permissions -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+
+    <!-- Audio / Voice -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+    <!-- Notifications (Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Install / update -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+
+    <!-- Foreground services -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
+    <!-- OpenGL ES requirement -->
+    <uses-feature android:glEsVersion="0x20000" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <!-- Install referrer (Play Store analytics / attribution) -->
+    <uses-permission android:name="com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE" />
+
+    <application
+        android:allowBackup="false"
         android:icon="@mipmap/ic_launcher" 
         android:roundIcon="@mipmap/ic_launcher" 
         android:label="@string/app_name" 
         android:supportsRtl="true" 
         android:isGame="true"
-        android:requestLegacyExternalStorage="true"
+        android:appCategory="game"
         android:theme="@style/AppTheme">
-        
+
         <provider
             android:name="androidx.core.content.FileProvider"
+            android:authorities="com.newcityrp.launcher.fileprovider"
             android:exported="false"
-            android:authorities="com.newcityrp.launcher.contentprovider"
             android:grantUriPermissions="true">
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
@@ -121,6 +56,7 @@
             android:name=".GTASA"
             android:launchMode="singleTask"
             android:screenOrientation="landscape"
+            android:exported="false"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|uiMode"
             android:windowSoftInputMode="adjustResize|stateHidden" />
         <activity 
@@ -138,21 +74,24 @@
             android:name=".MainActivity"
             android:label="Main Activity"
             android:launchMode="singleTask"
+            android:exported="false"
             android:theme="@style/AppTheme" />
         <activity 
             android:name=".GameDataSelectionActivity"
             android:label="Game File Selection"
             android:launchMode="singleTask"
             android:noHistory="true"
+            android:exported="false"
             android:theme="@style/AppTheme" />
         <activity 
             android:name=".GameFileUpdateActivity"
             android:label="Game File Update"
             android:theme="@style/AppTheme"
+            android:exported="false"
             android:screenOrientation="portrait"/>
     </application>
     
-    <meta-data
-        android:name="android.max_aspect"
-        android:value="2.1" />
+    <meta-data android:name="android.max_aspect" android:value="2.1" />
+    <meta-data android:name="android.notch_support" android:value="true" />
+
 </manifest>

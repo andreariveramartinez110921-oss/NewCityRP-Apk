@@ -170,11 +170,6 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if(permissionHelper.allFilesPermsReqTriggered) {
-            if(permissionHelper.arePermissionsGranted()) {
-            	permissionHelper.restartApp(this);
-            }
-        }
     }
 
     @Override
