@@ -1,9 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle" >
+
+    <!-- radial gradient: black in the center → dark gray at the edges -->
     <gradient
-        android:type="linear"
-        android:angle="135"
-        android:startColor="#292828"
-        android:endColor="#1D1616" />
+        android:type="radial"
+        android:useLevel="false"
+        android:centerX="50%"
+        android:centerY="50%"
+        android:gradientRadius="900"
+        android:startColor="#000000"
+        android:centerColor="#0f0f0f"
+        android:endColor="#181818"
+    />
 </shape>
