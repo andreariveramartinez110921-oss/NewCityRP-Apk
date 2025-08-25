@@ -5,7 +5,7 @@
     <string name="settings_timestamp">Timestamp</string>
     <string name="settings_display_fps">Display FPS</string>
     <string name="settings_voice_chat">Voice Chat</string>
-    <string name="settings_use_android_keyboard">Use Android Keyboard</string>
+    <string name="settings_android_keyboard">Android Keyboard</string>
     <string name="settings_fastconnect">Fastconnect</string>
     <string name="settings_fps_limit">FPS Limit</string>
     <string name="settings_chat_strings">Chat Strings</string>

@@ -70,7 +70,7 @@ public class MainActivity extends AppCompatActivity {
         viewPager.setCurrentItem(2);
         bottomNavigationView.setSelectedItemId(R.id.nav_home);
 
-        bottomNavigationView.setOnNavigationItemSelectedListener(item -> {
+        bottomNavigationView.setOnItemSelectedListener(item -> {
 
             if (item.getItemId() == R.id.nav_info) {
                 viewPager.setCurrentItem(0);
