@@ -229,7 +229,7 @@ class DownloadHelper {
 
             fetchFilesFromUrl(sampUrl, sampFiles -> {
                 // Include SAMP files as part of required assets
-                if (sampFiles != null) allFiles.addAll(sampFiles);
+               // if (sampFiles != null) allFiles.addAll(sampFiles);
 
                 List<FileData> missingFiles = new ArrayList<>();
                 for (FileData file : allFiles) {
