@@ -9,12 +9,14 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.view.ViewGroup;
 
 import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.graphics.Insets;
 
 import com.joom.paranoid.Obfuscate;
 
@@ -60,13 +62,14 @@ public class CustomKeyboard {
         act.addContentView(layout, new ConstraintLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
+        // Find views
         mInputLayout = layout.findViewById(R.id.main_input);
         mInputEt = layout.findViewById(R.id.main_et_input);
         mButtonSlash = layout.findViewById(R.id.main_but_input_slash);
         mButtonHistoryPrev = layout.findViewById(R.id.main_but_input_prev);
         mButtonHistoryNext = layout.findViewById(R.id.main_but_input_next);
 
-        // ensure starting state
+        // Ensure starting state
         if (mInputLayout != null) {
             mInputLayout.setVisibility(View.GONE);
             mInputLayout.setTranslationY(0f);
@@ -175,13 +178,30 @@ public class CustomKeyboard {
             });
         }
 
+        // IMPORTANT: Listen for window insets (IME) on the whole inflated layout.
+        // This makes the keyboard bar automatically move above the soft keyboard.
+        ViewCompat.setOnApplyWindowInsetsListener(layout, (v, insets) -> {
+            try {
+                Insets imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime());
+                Insets sysInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                // prefer IME bottom if visible, else fallback to systemBars bottom (navigation bar)
+                int bottom = imeInsets.bottom > 0 ? imeInsets.bottom : sysInsets.bottom;
+                // call our height handler (translation)
+                onHeightChanged(bottom);
+            } catch (Throwable t) {
+                // swallow any unexpected errors to avoid crashing the host activity
+            }
+            return insets;
+        });
+
+        // Make sure to request insets so listener runs right away
+        ViewCompat.requestApplyInsets(layout);
+
         HideInputLayout();
     }
 
     /**
-     * External caller (activity) should call this when IME height changes (bottom inset)
-     * e.g. from WindowInsets listener in activity or adjustResize logic.
-     * We'll translate the input layout upward so it sits just above the keyboard.
+     * Called when IME height changes; translation approach keeps ConstraintLayout params intact
      *
      * @param height pixels of IME height (0 when hidden)
      */
@@ -198,7 +218,7 @@ public class CustomKeyboard {
 
         if (mInputLayout == null || mInputEt == null) return;
 
-        // ensure visible and focused after a small delay to let the system open IME
+        // Prepare for showing
         mInputLayout.setVisibility(View.INVISIBLE);
 
         mInputEt.requestFocus();
