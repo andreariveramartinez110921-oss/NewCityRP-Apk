@@ -34,6 +34,8 @@ CSettings::CSettings()
 	m_Settings.szPassword[length] = '\0';
     length = reader.Get("client", "version", "0.3.7").copy(m_Settings.szVersion, MAX_SETTINGS_STRING);
     m_Settings.szVersion[length] = '\0';
+	length = reader.Get("client", "apkversion", "V1.0").copy(m_Settings.szApkVersion, MAX_SETTINGS_STRING);
+    m_Settings.szApkVersion[length] = '\0';
 	m_Settings.iPort = reader.GetInteger("client", "port", 7777);
     m_Settings.bAutoAim = reader.GetBoolean("client", "autoaim", false);
 
@@ -78,7 +80,7 @@ CSettings::CSettings()
 
 	m_Settings.bVoiceChatEnable = reader.GetBoolean("gui", "VoiceChatEnable", true);
 	m_Settings.iVoiceChatKey = reader.GetInteger("gui", "VoiceChatKey", 66);
-	m_Settings.fVoiceChatSize = reader.GetReal("gui", "VoiceChatSize", 30.0f);
+	m_Settings.fVoiceChatSize = reader.GetReal("gui", "VoiceChatSize", 26.0f);
 	m_Settings.fVoiceChatPosX = reader.GetReal("gui", "VoiceChatPosX", 1520.0f);
 	m_Settings.fVoiceChatPosY = reader.GetReal("gui", "VoiceChatPosY", 480.0f);
 

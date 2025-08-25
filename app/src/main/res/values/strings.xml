@@ -5,4 +5,14 @@
     <string name="discord_icon_desc">Discord</string>
     <string name="whatsapp_icon_desc">WhatsApp</string>
     <string name="youtube_icon_desc">YouTube</string>
+    <string name="settings_heading">Settings</string>
+    <string name="settings_autoaim">Autoaim</string>
+    <string name="settings_timestamp">Timestamp</string>
+    <string name="settings_display_fps">Display FPS</string>
+    <string name="settings_voice_chat">Voice Chat</string>
+    <string name="settings_use_android_keyboard">Use Android Keyboard</string>
+    <string name="settings_fastconnect">Fastconnect</string>
+    <string name="settings_fps_limit">FPS Limit</string>
+    <string name="settings_chat_strings">Chat Strings</string>
+    <string name="settings_delete_game">Delete Game</string>
 </resources>

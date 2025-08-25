@@ -122,7 +122,7 @@
             android:launchMode="singleTask"
             android:screenOrientation="landscape"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|uiMode"
-            android:windowSoftInputMode="adjustNothing" /> 
+            android:windowSoftInputMode="adjustResize|stateHidden" />
         <activity 
             android:name="SplashScreenActivity" 
             android:theme="@style/SplashTheme"

@@ -13,9 +13,11 @@ import java.io.IOException;
 public class ServerJoinHelper {
 
     private Context context;
+    UtilManager utilManager;
 
     public ServerJoinHelper(Context context) {
         this.context = context;
+        utilManager = new UtilManager(context);
     }
 
     // Method to handle joining the server
@@ -33,8 +35,8 @@ public class ServerJoinHelper {
             int fpsLimit = sharedPreferences.getInt("fpsLimit", 60); // Default to 60
             int numStrings = sharedPreferences.getInt("chatStrings", 10); // Default to 10
             boolean voice = sharedPreferences.getBoolean("voicechat", true);
+            boolean androidkeyboard = sharedPreferences.getBoolean("androidkeyboard", true);
             boolean fastConnect = sharedPreferences.getBoolean("fastconnect", false);
-            boolean modifyMode = sharedPreferences.getBoolean("modifymode", false); // Default to false
 
             String settingsBuffer = "# by RJRYT for New City Roleplay\n\n" +
                     "[client]\n" +
@@ -42,14 +44,15 @@ public class ServerJoinHelper {
                     "port = " + server.getPort() + "\n" +
                     "name = " + nickName + "\n" +
                     "autoaim = " + (autoaim ? "1" : "0") + "\n" +
-                    "password = " + serverPass + "\n\n" +
+                    "password = " + serverPass + "\n" +
+                    "apkversion = " + utilManager.getAppVersion() + "\n\n" +
                     "[debug]\n" +
                     "debug = false\n" +
                     "online = true\n\n" +
                     "[gui]\n" +
                     "Font = Arial.ttf\n" +
-                    "FontSize = 30.0\n" +
-                    "FontOutline = 2\n" +
+                    "FontSize = 28.0\n" +
+                    "FontOutline = 1\n" +
                     "ChatPosX = 325.0\n" +
                     "ChatPosY = 25.0\n" +
                     "ChatSizeX = 1150.0\n" +
@@ -57,7 +60,11 @@ public class ServerJoinHelper {
                     "ChatMaxMessages = " + numStrings + "\n" +
                     "HealthBarWidth = 60.0\n" +
                     "HealthBarHeight = 10.0\n" +
-                    "androidkeyboard = 0\n" +
+                    "androidkeyboard = " + androidkeyboard + "\n" +
+                    "hparmourtext = 1\n" +
+                    "outfitguns = 1\n" +
+                    "pcmoney = 1\n" +
+                    "hud = 1\n" +
                     "VoiceChatEnable = " + voice + "\n" +
                     "fps = " + displayFps + "\n" +
                     "FPSLimit = " + fpsLimit + "\n";

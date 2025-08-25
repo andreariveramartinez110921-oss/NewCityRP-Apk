@@ -10,6 +10,7 @@ struct stSettings
 	int iPort;
 	char szPassword[MAX_SETTINGS_STRING+1];
     char szVersion[MAX_SETTINGS_STRING+1];
+    char szApkVersion[MAX_SETTINGS_STRING+1];
 
 	// debug
 	bool bDebug;

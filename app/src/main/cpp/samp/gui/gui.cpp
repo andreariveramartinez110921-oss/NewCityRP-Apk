@@ -82,27 +82,32 @@ bool UI::initialize()
     m_playerTabList->setMaxSize(UISettings::dialogMaxSize());
     m_playerTabList->setVisible(false);
 
-    label = new Label(" ", ImColor(0.529f, 0.808f, 0.922f), true, UISettings::fontSize() / 4);
+    //FPS
+    label = new Label(" ", ImColor(0.529f, 0.808f, 0.922f), true, UISettings::fontSize() / 3);
     pUI->addChild(label);
+    label->setPosition(ImVec2(pUI->ScaleX(40.0f), 3.0));
 
-    label2 = new Label(" ", ImColor(0.529f, 0.808f, 0.922f), true, UISettings::fontSize() / 4);
-    pUI->addChild(label2);
+    // label2 = new Label(" ", ImColor(0.529f, 0.808f, 0.922f), true, UISettings::fontSize() / 4);
+    // pUI->addChild(label2);
 
-    label3 = new Label(" ", ImColor(0.529f, 0.808f, 0.922f), true, UISettings::fontSize() / 4);
-    pUI->addChild(label3);
+    // label3 = new Label(" ", ImColor(0.529f, 0.808f, 0.922f), true, UISettings::fontSize() / 4);
+    // pUI->addChild(label3);
 
-    label4 = new Label(cryptor::create("V1.0-beta").decrypt(), ImColor(0.529f, 0.808f, 0.922f), true, UISettings::fontSize() / 4);
+    char szStr[30];
+    snprintf(&szStr[0], sizeof(szStr), "NewCityRP Launcher %s", pSettings->Get().szApkVersion);
+
+    label4 = new Label(&szStr[0], ImColor(0.529f, 0.808f, 0.922f), true, UISettings::fontSize() / 3);
     pUI->addChild(label4);
 
     float size_font = 23.0f;
     label4->setPosition(ImVec2(pUI->ScaleX(40.0f), pUI->ScaleY(1080.0f - size_font)));
 
     // mem
-    Label* d_label1;
+    // Label* d_label1;
 
-    d_label1 = new Label(cryptor::create("NewCityRP Launcher").decrypt(), ImColor(0.529f, 0.808f, 0.922f), true, UISettings::fontSize() / 3);
-    this->addChild(d_label1);
-    d_label1->setPosition(ImVec2(pUI->ScaleX(40.0f), 3.0));
+    // d_label1 = new Label(" ", ImColor(0.529f, 0.808f, 0.922f), true, UISettings::fontSize() / 3);
+    // this->addChild(d_label1);
+    // d_label1->setPosition(ImVec2(pUI->ScaleX(40.0f), 3.0));
 
     //InitHudLogo();
     // ==== version ==== //
@@ -240,9 +245,9 @@ void UI::renderDebug()
     char szStrMem[64];
     char szStrPos[64];
 
-    float spacing = UISettings::fontSize() * 0.8f;
+    // float spacing = UISettings::fontSize() * 0.8f;
 
-    ImVec2 pos = ImVec2(pUI->ScaleX(40.0f), pUI->ScaleY(1080.0f - spacing * 10));
+    // ImVec2 pos = ImVec2(pUI->ScaleX(40.0f), pUI->ScaleY(1080.0f - spacing * 10));
 
     static float fps = 120.f;
     static auto lastTick = CTimer::m_snTimeInMillisecondsNonClipped;
@@ -250,36 +255,36 @@ void UI::renderDebug()
         lastTick = CTimer::m_snTimeInMillisecondsNonClipped;
         fps = std::clamp(CTimer::game_FPS, 10.f, (float) 120);
     }
-    snprintf(&szStr[0], sizeof(szStr), "arm64 FPS: %.0f", fps);
+    snprintf(&szStr[0], sizeof(szStr), "FPS: %.0f", fps);
 
     label->setText(&szStr[0]);
-    label->setPosition(pos);
+    // label->setPosition(pos);
 
-    auto &msUsed = CStreaming::ms_memoryUsed;
-    auto &msAvailable = CStreaming::ms_memoryAvailable;
+    // auto &msUsed = CStreaming::ms_memoryUsed;
+    // auto &msAvailable = CStreaming::ms_memoryAvailable;
 
-    struct mallinfo memInfo = mallinfo();
-    int totalAllocatedMB  = memInfo.uordblks / (1024 * 1024);
+    // struct mallinfo memInfo = mallinfo();
+    // int totalAllocatedMB  = memInfo.uordblks / (1024 * 1024);
 
-    snprintf(&szStrMem[0], sizeof(szStrMem), "MEM: %d mb (stream %d/%d) (Tex %d MB)",
-             totalAllocatedMB,
-             msUsed / (1024 * 1024),
-             msAvailable / (1024 * 1024),
-             TextureDatabaseRuntime::storedTexels / (1024 * 1024)
-    );
+    // snprintf(&szStrMem[0], sizeof(szStrMem), "MEM: %d mb (stream %d/%d) (Tex %d MB)",
+    //          totalAllocatedMB,
+    //          msUsed / (1024 * 1024),
+    //          msAvailable / (1024 * 1024),
+    //          TextureDatabaseRuntime::storedTexels / (1024 * 1024)
+    // );
 
-    pos = ImVec2(pUI->ScaleX(40.0f), pUI->ScaleY(1080.0f - spacing * 9.5));
+    // pos = ImVec2(pUI->ScaleX(40.0f), pUI->ScaleY(1080.0f - spacing * 9.5));
 
-    label2->setText(&szStrMem[0]);
-    label2->setPosition(pos);
+    //label2->setText(&szStrMem[0]);
+    //label2->setPosition(pos);
 
-    if (pGame->FindPlayerPed()->m_pPed)
-    {
-        snprintf(&szStrPos[0], sizeof(szStrPos), "POS: %.2f, %.2f, %.2f", pGame->FindPlayerPed()->m_pPed->m_matrix->m_pos.x, pGame->FindPlayerPed()->m_pPed->m_matrix->m_pos.y, pGame->FindPlayerPed()->m_pPed->m_matrix->m_pos.z);
-        pos = ImVec2(pUI->ScaleX(40.0f), pUI->ScaleY(1080.0f - spacing * 9));
-        label3->setText(&szStrPos[0]);
-        label3->setPosition(pos);
-    }
+    // if (pGame->FindPlayerPed()->m_pPed)
+    // {
+    //     snprintf(&szStrPos[0], sizeof(szStrPos), "POS: %.2f, %.2f, %.2f", pGame->FindPlayerPed()->m_pPed->m_matrix->m_pos.x, pGame->FindPlayerPed()->m_pPed->m_matrix->m_pos.y, pGame->FindPlayerPed()->m_pPed->m_matrix->m_pos.z);
+    //     pos = ImVec2(pUI->ScaleX(40.0f), pUI->ScaleY(1080.0f - spacing * 9));
+    //     label3->setText(&szStrPos[0]);
+    //     label3->setPosition(pos);
+    // }
     //Log("pools = %d mem = %d", GetPedPoolGta()->GetNoOfUsedSpaces(), totalAllocatedMB);
     // char debugPools[20];
     // snprintf(&debugPools[0], sizeof(debugPools), "V1.0-beta");

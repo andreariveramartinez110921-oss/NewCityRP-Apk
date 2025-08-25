@@ -39,7 +39,7 @@ public class SettingsFragment extends Fragment {
         setupToggle(view, R.id.toggleTimestamp, "timestamp", false);
         setupToggle(view, R.id.toggleDisplayFPS, "displayfps", true);
         setupToggle(view, R.id.toggleVoiceChat, "voicechat", true);
-        setupToggle(view, R.id.toggleFastConnect, "fastconnect", false);
+        setupToggle(view, R.id.toggleAndroidKeyBoard, "androidkeyboard", true);
         
         // FPS Limit SeekBar
         setupSeekBar(view, R.id.seekBarFpsLimit, R.id.seekBarFpsLimitValue, "fpsLimit", fpsValues);

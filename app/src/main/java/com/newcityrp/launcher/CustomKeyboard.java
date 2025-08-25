@@ -1,15 +1,6 @@
 package com.newcityrp.launcher;
 
 import android.app.Activity;
-import android.widget.Button;
-import android.widget.EditText;
-
-import androidx.constraintlayout.widget.ConstraintLayout;
-
-import com.joom.paranoid.Obfuscate;
-import com.newcityrp.launcher.R;
-
-import android.app.Activity;
 import android.content.Context;
 import android.text.Editable;
 import android.view.KeyEvent;
@@ -21,16 +12,19 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.view.ViewGroup;
 
-import com.newcityrp.launcher.R;
+import androidx.constraintlayout.widget.ConstraintLayout;
+
+import com.joom.paranoid.Obfuscate;
 
 import java.util.ArrayList;
+
 @Obfuscate
 public class CustomKeyboard {
 
-    public interface InputListener
-    {
-        public void OnInputEnd(String str);
+    public interface InputListener {
+        void OnInputEnd(String str);
     }
 
     private LinearLayout mInputLayout = null;
@@ -40,28 +34,31 @@ public class CustomKeyboard {
     private Button mButtonHistoryNext = null;
     private Button mButtonHistoryPrev = null;
 
-    private Activity mContext = null;
+    private final Activity mContext;
     private boolean mIsShowing = false;
 
     private String mSavedInput = null;
 
     private final int mMaxHistory = 20;
-    private ArrayList<String> mInputHistory = null;
+    private final ArrayList<String> mInputHistory;
     private int mCurrentHistoryMessage = 0;
 
     private Runnable mAnimTask = null;
 
-    public boolean IsShowing()
-    {
+    // optional external listener (preferred)
+    private InputListener mInputListener = null;
+
+    public boolean IsShowing() {
         return mIsShowing;
     }
 
-    public CustomKeyboard(Activity act)
-    {
+    public CustomKeyboard(Activity act) {
         mContext = act;
 
+        // Inflate layout (make sure R.layout.layout_keyboard exists)
         ConstraintLayout layout = (ConstraintLayout) act.getLayoutInflater().inflate(R.layout.layout_keyboard, null);
-        mContext.addContentView(layout, new ConstraintLayout.LayoutParams(-1, -1));
+        act.addContentView(layout, new ConstraintLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         mInputLayout = layout.findViewById(R.id.main_input);
         mInputEt = layout.findViewById(R.id.main_et_input);
@@ -69,95 +66,146 @@ public class CustomKeyboard {
         mButtonHistoryPrev = layout.findViewById(R.id.main_but_input_prev);
         mButtonHistoryNext = layout.findViewById(R.id.main_but_input_next);
 
-        mInputHistory = new ArrayList<String>();
+        // ensure starting state
+        if (mInputLayout != null) {
+            mInputLayout.setVisibility(View.GONE);
+            mInputLayout.setTranslationY(0f);
+        }
 
-        mButtonSlash.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                mInputEt.getText().insert(mInputEt.getSelectionStart(), "/");
-            }
-        });
+        mInputHistory = new ArrayList<>();
 
-        mButtonHistoryPrev.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                mCurrentHistoryMessage--;
-                if(mCurrentHistoryMessage < 0)
-                {
-                    mCurrentHistoryMessage = 0;
+        // Slash button
+        if (mButtonSlash != null && mInputEt != null) {
+            mButtonSlash.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    int pos = Math.max(0, mInputEt.getSelectionStart());
+                    mInputEt.getText().insert(pos, "/");
                 }
-                if(mCurrentHistoryMessage <= 0)
-                {
-                    mInputEt.setText("");
-                    return;
-                }
+            });
+        }
 
-                mInputEt.setText(mInputHistory.get(mCurrentHistoryMessage - 1));
-                mInputEt.setSelection(mInputEt.getText().length());
-            }
-        });
-
-        mButtonHistoryNext.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                mCurrentHistoryMessage++;
-                if((mCurrentHistoryMessage - 1) >= mInputHistory.size())
-                {
-                    mCurrentHistoryMessage--;
-                }
-                if(mCurrentHistoryMessage <= 0)
-                {
-                    return;
-                }
-
-                mInputEt.setText(mInputHistory.get(mCurrentHistoryMessage - 1));
-                mInputEt.setSelection(mInputEt.getText().length());
-            }
-        });
-
-        mInputEt.setOnEditorActionListener(new EditText.OnEditorActionListener() {
-            @Override
-            public boolean onEditorAction(TextView textView, int i, KeyEvent keyEvent)
-            {
-                if(i== EditorInfo.IME_ACTION_DONE || i == EditorInfo.IME_ACTION_NEXT)
-                {
-                    Editable editableText = mInputEt.getText();
-                    if(editableText != null)
-                    {
-                        String str = editableText.toString();
-
+        // Prev history
+        if (mButtonHistoryPrev != null) {
+            mButtonHistoryPrev.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    if (mInputHistory.isEmpty()) {
                         mInputEt.setText("");
-
-                        OnInputEnd(str);
+                        mCurrentHistoryMessage = 0;
+                        return;
                     }
 
+                    mCurrentHistoryMessage--;
+                    if (mCurrentHistoryMessage < 0) mCurrentHistoryMessage = 0;
+
+                    if (mCurrentHistoryMessage == 0) {
+                        mInputEt.setText("");
+                        mInputEt.setSelection(0);
+                        return;
+                    }
+
+                    int idx = mCurrentHistoryMessage - 1;
+                    if (idx >= 0 && idx < mInputHistory.size()) {
+                        mInputEt.setText(mInputHistory.get(idx));
+                        mInputEt.setSelection(mInputEt.getText().length());
+                    }
                 }
-                return false;
-            }
-        });
+            });
+        }
+
+        // Next history
+        if (mButtonHistoryNext != null) {
+            mButtonHistoryNext.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    if (mInputHistory.isEmpty()) return;
+
+                    mCurrentHistoryMessage++;
+                    if (mCurrentHistoryMessage - 1 >= mInputHistory.size()) {
+                        mCurrentHistoryMessage = mInputHistory.size();
+                    }
+
+                    if (mCurrentHistoryMessage <= 0) return;
+
+                    int idx = mCurrentHistoryMessage - 1;
+                    if (idx >= 0 && idx < mInputHistory.size()) {
+                        mInputEt.setText(mInputHistory.get(idx));
+                        mInputEt.setSelection(mInputEt.getText().length());
+                    }
+                }
+            });
+        }
+
+        // Editor action (Done/Next/Send)
+        if (mInputEt != null) {
+            mInputEt.setOnEditorActionListener(new TextView.OnEditorActionListener() {
+                @Override
+                public boolean onEditorAction(TextView textView, int actionId, KeyEvent keyEvent) {
+                    if (actionId == EditorInfo.IME_ACTION_DONE || actionId == EditorInfo.IME_ACTION_NEXT
+                            || actionId == EditorInfo.IME_ACTION_SEND || (keyEvent != null && keyEvent.getKeyCode() == KeyEvent.KEYCODE_ENTER)) {
+
+                        Editable editableText = mInputEt.getText();
+                        if (editableText != null) {
+                            String str = editableText.toString();
+                            mInputEt.setText("");
+                            OnInputEnd(str);
+                        }
+                        return true;
+                    }
+                    return false;
+                }
+            });
+
+            // Optional: intercept physical Enter key too
+            mInputEt.setOnKeyListener(new View.OnKeyListener() {
+                @Override
+                public boolean onKey(View v, int keyCode, KeyEvent event) {
+                    if (event.getAction() == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_ENTER) {
+                        Editable editableText = mInputEt.getText();
+                        if (editableText != null) {
+                            String str = editableText.toString();
+                            mInputEt.setText("");
+                            OnInputEnd(str);
+                            return true;
+                        }
+                    }
+                    return false;
+                }
+            });
+        }
 
         HideInputLayout();
     }
 
-    public void onHeightChanged(int height)
-    {
-        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) mInputLayout.getLayoutParams();
-        params.setMargins(0, 0 , 0, height);
-        mInputLayout.setLayoutParams(params);
+    /**
+     * External caller (activity) should call this when IME height changes (bottom inset)
+     * e.g. from WindowInsets listener in activity or adjustResize logic.
+     * We'll translate the input layout upward so it sits just above the keyboard.
+     *
+     * @param height pixels of IME height (0 when hidden)
+     */
+    public void onHeightChanged(int height) {
+        if (mInputLayout == null) return;
+
+        // translate up by height (negative translationY moves view upward)
+        float target = (height > 0) ? -height : 0f;
+        mInputLayout.animate().translationY(target).setDuration(160).start();
     }
 
-    public void ShowInputLayout()
-    {
+    public void ShowInputLayout() {
         mIsShowing = true;
 
+        if (mInputLayout == null || mInputEt == null) return;
+
+        // ensure visible and focused after a small delay to let the system open IME
         mInputLayout.setVisibility(View.INVISIBLE);
 
         mInputEt.requestFocus();
         InputMethodManager imm = (InputMethodManager) mContext.getSystemService(Context.INPUT_METHOD_SERVICE);
-        imm.showSoftInput(mInputEt, InputMethodManager.SHOW_IMPLICIT);
+        if (imm != null) imm.showSoftInput(mInputEt, InputMethodManager.SHOW_IMPLICIT);
 
-        if(mAnimTask != null)
-        {
+        if (mAnimTask != null) {
             mInputLayout.removeCallbacks(mAnimTask);
             mAnimTask = null;
         }
@@ -174,50 +222,75 @@ public class CustomKeyboard {
 
         mCurrentHistoryMessage = 0;
 
-        if(mSavedInput != null)
-        {
+        if (mSavedInput != null) {
             mInputEt.setText(mSavedInput);
             mInputEt.setSelection(mInputEt.getText().length());
         }
     }
 
-    public void HideInputLayout()
-    {
+    public void HideInputLayout() {
 
         mCurrentHistoryMessage = 0;
 
-        if(mInputEt.getEditableText() != null)
-        {
+        if (mInputEt != null && mInputEt.getEditableText() != null) {
             mSavedInput = mInputEt.getEditableText().toString();
         }
 
-        if(mAnimTask != null)
-        {
+        if (mAnimTask != null) {
             mInputLayout.removeCallbacks(mAnimTask);
             mAnimTask = null;
         }
 
-        if(mContext.getCurrentFocus() != null)
-        {
+        // hide soft keyboard
+        if (mContext.getCurrentFocus() != null) {
             InputMethodManager inputMethodManager = (InputMethodManager) mContext.getSystemService(Context.INPUT_METHOD_SERVICE);
-            inputMethodManager.hideSoftInputFromWindow(mContext.getCurrentFocus().getWindowToken(), 0);
+            if (inputMethodManager != null) {
+                inputMethodManager.hideSoftInputFromWindow(mContext.getCurrentFocus().getWindowToken(), 0);
+            }
         }
-        mInputLayout.setVisibility(View.GONE);
+
+        if (mInputLayout != null) {
+            mInputLayout.setVisibility(View.GONE);
+            // reset translation so next show appears in correct place
+            mInputLayout.animate().translationY(0f).setDuration(120).start();
+        }
 
         mIsShowing = false;
     }
 
-    private void OnInputEnd(String str)
-    {
-        if(mInputHistory.size() >= mMaxHistory)
-        {
+    private void OnInputEnd(String str) {
+        if (str == null) return;
+
+        str = str.trim();
+        if (str.length() == 0) return;
+
+        // push to history (most-recent at index 0)
+        if (mInputHistory.size() >= mMaxHistory) {
+            // remove last
             mInputHistory.remove(mInputHistory.size() - 1);
         }
         mInputHistory.add(0, str);
+        mCurrentHistoryMessage = 0;
 
-        InputListener listener = (InputListener)mContext;
+        // notify listener if registered
+        if (mInputListener != null) {
+            mInputListener.OnInputEnd(str);
+            return;
+        }
 
-        listener.OnInputEnd(str);
+        // fallback: activity implements InputListener
+        try {
+            InputListener listener = (InputListener) mContext;
+            listener.OnInputEnd(str);
+        } catch (ClassCastException ex) {
+            // not implemented — silently ignore or log if you want
+        }
+    }
+
+    /**
+     * Optionally register an InputListener so the activity doesn't have to implement the interface.
+     */
+    public void setInputListener(InputListener listener) {
+        this.mInputListener = listener;
     }
 }
-
