@@ -472,8 +472,9 @@ class DownloadHelper {
                         // If either dataStatus or sampStatus is false, we need an update
                         loger.logDebug("checkUpdates: sampStatus: ",sampStatus);
                         boolean updateNeeded = !dataStatus || !sampStatus;
-                        loger.logDebug("checkUpdates: updateNeeded: ",updateNeeded);
-                        callback.onResult(updateNeeded);
+                        loger.logDebug("checkUpdates: updateNeeded: ",!dataStatus);
+//                        callback.onResult(updateNeeded);
+                        callback.onResult(!dataStatus);
                     }
                 });
             }
