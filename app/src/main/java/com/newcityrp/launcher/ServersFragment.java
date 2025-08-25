@@ -29,6 +29,7 @@ public class ServersFragment extends Fragment {
     private AlertManager alertManager;
     private FavoriteManager favoriteManager;
     private RecyclerView recyclerView;
+    private final List<AsyncTask<?, ?, ?>> runningTasks = new ArrayList<>();
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -49,6 +50,18 @@ public class ServersFragment extends Fragment {
         return view;
     }
 
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        // Cancel semua task agar tidak berjalan ketika fragment sudah dilepas
+        for (AsyncTask<?, ?, ?> task : runningTasks) {
+            if (task != null && task.getStatus() != AsyncTask.Status.FINISHED) {
+                task.cancel(true);
+            }
+        }
+        runningTasks.clear();
+    }
+
     private void loadServerList() {
         serverListRepository.fetchServerList(new ServerListRepository.DataCallback() {
 
@@ -59,7 +72,8 @@ public class ServersFragment extends Fragment {
 
             @Override
             public void onFailure(String error) {
-                getActivity().runOnUiThread(() -> {
+                if (!isAdded()) return;
+                requireActivity().runOnUiThread(() -> {
                     alertManager.showAlert("Failed to load servers list.", AlertManager.AlertType.ERROR);
                 });
             }
@@ -86,11 +100,13 @@ public class ServersFragment extends Fragment {
         }
 
         // Ensure UI update happens on the main thread
-        getActivity().runOnUiThread(() -> displayServerList(serverList));
+        if (!isAdded()) return;
+        requireActivity().runOnUiThread(() -> displayServerList(serverList));
 
     } catch (JSONException e) {
         e.printStackTrace();
-        getActivity().runOnUiThread(() -> 
+        if (!isAdded()) return;
+        requireActivity().runOnUiThread(() -> 
             alertManager.showAlert("Failed to parse servers list.", AlertManager.AlertType.ERROR));
         }
     }
@@ -102,8 +118,11 @@ public class ServersFragment extends Fragment {
         
         
         // Refresh server data asynchronously
+        Context appContext = getContext() != null ? getContext().getApplicationContext() : null;
         for (Server server : serverList) {
-            new FetchServerDetailsTask(server, adapter).execute();
+            FetchServerDetailsTask task = new FetchServerDetailsTask(server, adapter, appContext);
+            runningTasks.add(task);
+            task.execute();
         }
     }
 
@@ -241,16 +260,20 @@ public class ServersFragment extends Fragment {
     private class FetchServerDetailsTask extends AsyncTask<Void, Void, String[]> {
         private final Server server;
         private final ServerAdapter adapter;
+        private final Context appContext; // gunakan application context untuk menghindari requireContext()
 
-        public FetchServerDetailsTask(Server server, ServerAdapter adapter) {
+        public FetchServerDetailsTask(Server server, ServerAdapter adapter, Context appContext) {
             this.server = server;
             this.adapter = adapter;
+            this.appContext = appContext;
         }
 
         @Override
         protected String[] doInBackground(Void... voids) {
-            
-            ServerQuery serverQuery = new ServerQuery(server.getIp(), server.getPort(), requireContext());
+            if (isCancelled()) return null;
+            if (appContext == null) return null;
+
+            ServerQuery serverQuery = new ServerQuery(server.getIp(), server.getPort(), appContext);
             String[] serverInfo = null;
 
             try {
@@ -266,6 +289,9 @@ public class ServersFragment extends Fragment {
 
         @Override
         protected void onPostExecute(String[] serverInfo) {
+            if (isCancelled()) return;
+            // Fragment mungkin sudah dilepas, pastikan masih ter-attach sebelum menyentuh UI
+            if (!isAdded()) return;
             if (serverInfo != null) {
                 server.setName(serverInfo[3]);
                 server.setHasPassword(Boolean.parseBoolean(serverInfo[0]));
