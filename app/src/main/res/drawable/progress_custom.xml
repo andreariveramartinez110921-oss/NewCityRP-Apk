@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- background track -->
+    <item android:id="@android:id/background">
+        <shape>
+            <corners android:radius="8dp" />
+            <solid android:color="#202020" />
+        </shape>
+    </item>
+
+    <!-- secondary progress (darker red) -->
+    <item android:id="@android:id/secondaryProgress">
+        <clip>
+            <shape>
+                <corners android:radius="8dp" />
+                <solid android:color="#B71C1C" />
+            </shape>
+        </clip>
+    </item>
+
+    <!-- progress (bright red) -->
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape>
+                <corners android:radius="8dp" />
+                <gradient
+                    android:startColor="#FF5252"
+                    android:centerColor="#E53935"
+                    android:endColor="#D32F2F"
+                    android:angle="0" />
+            </shape>
+        </clip>
+    </item>
+
+</layer-list>

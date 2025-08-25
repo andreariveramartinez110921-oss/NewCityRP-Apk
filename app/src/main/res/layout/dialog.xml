@@ -99,7 +99,7 @@
 						android:layout_height="wrap_content"
 						android:background="@android:color/transparent"
 						android:fontFamily="@font/muller_regular"
-						android:hint="Нажмите для ввода"
+						android:hint="Click to enter"
 						android:imeOptions="flagNoExtractUi"
 						android:inputType="textShortMessage"
 						android:lines="1"
