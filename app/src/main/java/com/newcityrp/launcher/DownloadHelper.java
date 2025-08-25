@@ -217,8 +217,8 @@ class DownloadHelper {
 
     // Method to get missing files and their sizes
     public void getMissingFilesAndSizes(FilesCallback<List<FileData>> callback) {
-        String chosenGameType = apppref.getString("gameType", "full");
-        String dataUrl = chosenGameType.equals("lite") ? preferences.getString("data_lite_url", "") : preferences.getString("data_full_url", "");
+        // Force lite-only by always using data_lite_url
+        String dataUrl = preferences.getString("data_lite_url", "");
         String sampUrl = preferences.getString("data_samp_url", "");
 
         List<FileData> allFiles = new ArrayList<>();
@@ -228,7 +228,8 @@ class DownloadHelper {
             if (dataFiles != null) allFiles.addAll(dataFiles);
 
             fetchFilesFromUrl(sampUrl, sampFiles -> {
-                //if (sampFiles != null) allFiles.addAll(sampFiles);
+                // Include SAMP files as part of required assets
+                if (sampFiles != null) allFiles.addAll(sampFiles);
 
                 List<FileData> missingFiles = new ArrayList<>();
                 for (FileData file : allFiles) {
@@ -450,8 +451,8 @@ class DownloadHelper {
     }
 
     public void checkUpdates(final FileCheckCallback<Boolean> callback) {
-        String chosenGameType = apppref.getString("gameType", "full");
-        String dataUrl = chosenGameType.equals("lite") ? preferences.getString("data_lite_url", "") : preferences.getString("data_full_url", "");
+        // Force lite-only by always using data_lite_url
+        String dataUrl = preferences.getString("data_lite_url", "");
         String sampUrl = preferences.getString("data_samp_url", "");
 
         if (dataUrl.isEmpty() || sampUrl.isEmpty()) {
@@ -472,9 +473,7 @@ class DownloadHelper {
                         loger.logDebug("checkUpdates: sampStatus: ",sampStatus);
                         boolean updateNeeded = !dataStatus || !sampStatus;
                         loger.logDebug("checkUpdates: updateNeeded: ",updateNeeded);
-                        loger.logDebug("checkUpdates: updateNeeded: ",!dataStatus);
-//                        callback.onResult(updateNeeded);
-                        callback.onResult(!dataStatus);
+                        callback.onResult(updateNeeded);
                     }
                 });
             }

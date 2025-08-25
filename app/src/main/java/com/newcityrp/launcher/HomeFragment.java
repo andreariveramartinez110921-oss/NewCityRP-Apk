@@ -46,6 +46,12 @@ public class HomeFragment extends Fragment {
         downloadHelper = new DownloadHelper(requireContext()); 
         preferences = requireActivity().getSharedPreferences("GameUpdatePrefs", Context.MODE_PRIVATE);
 
+        // Force gameType to 'lite' so the app always uses lite data without selection
+        SharedPreferences apppref = requireActivity().getSharedPreferences("AppSettings", Context.MODE_PRIVATE);
+        SharedPreferences.Editor appEditor = apppref.edit();
+        appEditor.putString("gameType", "lite");
+        appEditor.apply();
+
         fetchGameFileURLs();
 
         SharedPreferences.Editor editor = preferences.edit();
