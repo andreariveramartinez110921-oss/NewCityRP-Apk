@@ -18,6 +18,9 @@ import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
 import java.io.File;
+
+import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.switchmaterial.SwitchMaterial;
 import com.google.common.primitives.Ints;
 
 public class SettingsFragment extends Fragment {
@@ -69,7 +72,7 @@ public class SettingsFragment extends Fragment {
         });
 
         // Conditional UI: In your settings layout, have a Button for export
-        LinearLayout layoutExportLogs = view.findViewById(R.id.layoutExportLogs);
+        MaterialCardView layoutExportLogs = view.findViewById(R.id.layoutExportLogs);
         layoutExportLogs.setVisibility(isDebugEnabled ? View.VISIBLE : View.GONE);
         Button exportButton = view.findViewById(R.id.buttonExportLogs);
         exportButton.setOnClickListener(v -> {
@@ -100,7 +103,7 @@ public class SettingsFragment extends Fragment {
     }
 
     private void setupToggle(View view, int toggleId, String key, Boolean defValue) {
-        Switch toggle = view.findViewById(toggleId);
+        SwitchMaterial toggle = view.findViewById(toggleId);
         toggle.setChecked(preferences.getBoolean(key, defValue));
         toggle.setOnCheckedChangeListener((buttonView, isChecked) ->
                 preferences.edit().putBoolean(key, isChecked).apply());

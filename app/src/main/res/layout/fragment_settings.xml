@@ -1,260 +1,389 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-     xmlns:android="http://schemas.android.com/apk/res/android"
-     android:layout_height="match_parent"
-     android:layout_width="match_parent"
-     android:padding="16dp"
-     android:layout_marginBottom="30dp"
-     android:orientation="vertical">
-
-    <TextView
-         android:layout_height="wrap_content"
-         android:layout_width="match_parent"
-         android:gravity="center"
-         android:textSize="25sp"
-         android:textAllCaps="true"
-         android:id="@+id/textSettingsTitle"
-         android:textColor="@color/textColorPrimary"
-         android:text="@string/settings_heading"
-         android:textStyle="bold" />
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp"
+    android:scrollbars="none"
+    android:fillViewport="true">
 
     <LinearLayout
-         android:layout_height="wrap_content"
-         android:layout_width="match_parent"
-         android:gravity="center_vertical"
-         android:padding="8dp"
-         android:orientation="horizontal">
-
-        <TextView
-             android:layout_height="wrap_content"
-             android:layout_width="0dp"
-             android:textSize="28sp"
-             android:layout_weight="1"
-             android:textColor="@color/textColorPrimary"
-             android:text="@string/settings_autoaim" />
-
-        <Switch
-             android:layout_height="wrap_content"
-             android:layout_width="wrap_content"
-             android:thumbTint="@color/themeColor"
-             android:id="@+id/toggleAutoaim" />
-
-    </LinearLayout>
-
-    <LinearLayout
-         android:layout_height="wrap_content"
-         android:layout_width="match_parent"
-         android:gravity="center_vertical"
-         android:padding="8dp"
-         android:orientation="horizontal">
-
-        <TextView
-             android:layout_height="wrap_content"
-             android:layout_width="0dp"
-             android:textSize="28sp"
-             android:textColor="@color/textColorPrimary"
-             android:layout_weight="1"
-             android:text="@string/settings_timestamp" />
-
-        <Switch
-             android:layout_height="wrap_content"
-             android:layout_width="wrap_content"
-             android:thumbTint="@color/themeColor"
-             android:id="@+id/toggleTimestamp" />
-
-    </LinearLayout>
-
-    <LinearLayout
-         android:layout_height="wrap_content"
-         android:layout_width="match_parent"
-         android:gravity="center_vertical"
-         android:padding="8dp"
-         android:orientation="horizontal">
-
-        <TextView
-             android:layout_height="wrap_content"
-             android:layout_width="0dp"
-             android:textSize="28sp"
-             android:textColor="@color/textColorPrimary"
-             android:layout_weight="1"
-             android:text="@string/settings_display_fps" />
-
-        <Switch
-             android:layout_height="wrap_content"
-             android:layout_width="wrap_content"
-             android:thumbTint="@color/themeColor"
-             android:id="@+id/toggleDisplayFPS" />
-
-    </LinearLayout>
-
-    <LinearLayout
-         android:layout_height="wrap_content"
-         android:layout_width="match_parent"
-         android:gravity="center_vertical"
-         android:padding="8dp"
-         android:orientation="horizontal">
-
-        <TextView
-             android:layout_height="wrap_content"
-             android:layout_width="0dp"
-             android:textSize="28sp"
-             android:textColor="@color/textColorPrimary"
-             android:layout_weight="1"
-             android:text="@string/settings_voice_chat" />
-
-        <Switch
-             android:layout_height="wrap_content"
-             android:layout_width="wrap_content"
-             android:thumbTint="@color/themeColor"
-             android:id="@+id/toggleVoiceChat" />
-
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_height="wrap_content"
         android:layout_width="match_parent"
-        android:gravity="center_vertical"
-        android:padding="8dp"
-        android:orientation="horizontal">
-
-        <TextView
-            android:layout_height="wrap_content"
-            android:layout_width="0dp"
-            android:textSize="28sp"
-            android:textColor="@color/textColorPrimary"
-            android:layout_weight="1"
-            android:text="@string/settings_android_keyboard" />
-
-        <Switch
-            android:layout_height="wrap_content"
-            android:layout_width="wrap_content"
-            android:thumbTint="@color/themeColor"
-            android:id="@+id/toggleAndroidKeyBoard" />
-
-    </LinearLayout>
-
-    <LinearLayout
-         android:layout_height="wrap_content"
-         android:layout_width="match_parent"
-         android:gravity="center_vertical"
-         android:padding="8dp"
-         android:orientation="horizontal">
-
-        <TextView
-             android:layout_height="wrap_content"
-             android:layout_width="0dp"
-             android:textSize="28sp"
-             android:textColor="@color/textColorPrimary"
-             android:layout_weight="1"
-             android:text="@string/settings_fps_limit" />
-
-        <SeekBar
-             android:layout_height="wrap_content"
-             android:layout_width="150dp"
-             android:max="2"
-             android:id="@+id/seekBarFpsLimit"
-             android:progressTint="@color/themeColor" 
-             android:thumbTint="@color/themeColor" />
-
-        <TextView
-             android:layout_height="wrap_content"
-             android:layout_width="wrap_content"
-             android:textSize="20sp"
-             android:textColor="@color/textColorPrimary"
-             android:id="@+id/seekBarFpsLimitValue"
-             android:text="30" />
-
-    </LinearLayout>
-
-    <LinearLayout
-         android:layout_height="wrap_content"
-         android:layout_width="match_parent"
-         android:gravity="center_vertical"
-         android:padding="8dp"
-         android:orientation="horizontal"
-         android:paddingBottom="30dp"
-         android:paddingTop="20dp">
-
-        <TextView
-             android:layout_height="wrap_content"
-             android:layout_width="0dp"
-             android:textSize="28sp"
-             android:layout_weight="1"
-             android:textColor="@color/textColorPrimary"
-             android:text="@string/settings_chat_strings" />
-
-        <SeekBar
-             android:layout_height="wrap_content"
-             android:layout_width="150dp"
-             android:max="2"
-             android:id="@+id/seekBarChatStrings"
-             android:progressTint="@color/themeColor" 
-             android:thumbTint="@color/themeColor" />
-
-        <TextView
-             android:layout_height="wrap_content"
-             android:layout_width="wrap_content"
-             android:textSize="20sp"
-             android:textColor="@color/textColorPrimary"
-             android:id="@+id/seekBarChatStringsValue"
-             android:text="5" />
-
-    </LinearLayout>
-
-    <LinearLayout
-         android:layout_height="wrap_content"
-         android:layout_width="match_parent"
-         android:gravity="center_vertical"
-         android:padding="8dp"
-         android:orientation="horizontal">
-
-        <TextView
-             android:layout_height="wrap_content"
-             android:layout_width="0dp"
-             android:textSize="28sp"
-             android:layout_weight="1"
-             android:textColor="@color/textColorPrimary"
-             android:id="@+id/textGameType"
-             android:text="Game type: Full" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/buttonDeleteFiles"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="@color/textColorPrimary"
-            android:text="@string/settings_delete_game"
-            android:textSize="20sp"
-            style="@style/OutlinedCurvedButton" />
-
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/layoutExportLogs"
         android:layout_height="wrap_content"
-        android:layout_width="match_parent"
-        android:gravity="center_vertical"
-        android:padding="8dp"
-        android:visibility="invisible"
-        android:orientation="horizontal">
+        android:orientation="vertical"
+        android:animateLayoutChanges="true">
 
+        <!-- Title -->
         <TextView
+            android:id="@+id/textSettingsTitle"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_width="0dp"
-            android:textSize="28sp"
-            android:layout_weight="1"
+            android:gravity="center"
+            android:textSize="25sp"
+            android:textAllCaps="true"
             android:textColor="@color/textColorPrimary"
-            android:id="@+id/textExportLogs"
-            android:text="Export Logs" />
+            android:text="@string/settings_heading"
+            android:textStyle="bold"
+            android:layout_marginBottom="20dp" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/buttonExportLogs"
-            android:layout_width="wrap_content"
+        <!-- Autoaim -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/textColorPrimary"
-            android:text="@string/settings_export_logs"
-            android:textSize="20sp"
-            style="@style/OutlinedCurvedButton" />
+            app:cardCornerRadius="16dp"
+            android:layout_marginBottom="12dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="1dp"
+            app:cardBackgroundColor="#5B333333"
+            app:strokeColor="#542E2E2E">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="10dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/settings_autoaim"
+                    android:textSize="16sp"
+                    android:textColor="@color/textColorPrimary" />
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/toggleAutoaim"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:thumbTint="@color/themeColor"
+                    app:trackTint="@color/gray_light" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Timestamp -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="16dp"
+            android:layout_marginBottom="12dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="1dp"
+            app:cardBackgroundColor="#5B333333"
+            app:strokeColor="#542E2E2E">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="10dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/settings_timestamp"
+                    android:textSize="16sp"
+                    android:textColor="@color/textColorPrimary" />
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/toggleTimestamp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:thumbTint="@color/themeColor"
+                    app:trackTint="@color/gray_light" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Display FPS -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="16dp"
+            android:layout_marginBottom="12dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="1dp"
+            app:cardBackgroundColor="#5B333333"
+            app:strokeColor="#542E2E2E">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="10dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/settings_display_fps"
+                    android:textSize="16sp"
+                    android:textColor="@color/textColorPrimary" />
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/toggleDisplayFPS"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:thumbTint="@color/themeColor"
+                    app:trackTint="@color/gray_light" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Voice Chat -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="16dp"
+            android:layout_marginBottom="12dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="1dp"
+            app:cardBackgroundColor="#5B333333"
+            app:strokeColor="#542E2E2E">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="10dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/settings_voice_chat"
+                    android:textSize="16sp"
+                    android:textColor="@color/textColorPrimary" />
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/toggleVoiceChat"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:thumbTint="@color/themeColor"
+                    app:trackTint="@color/gray_light" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Android Keyboard -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="16dp"
+            android:layout_marginBottom="12dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="1dp"
+            app:cardBackgroundColor="#5B333333"
+            app:strokeColor="#542E2E2E">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="10dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/settings_android_keyboard"
+                    android:textSize="16sp"
+                    android:textColor="@color/textColorPrimary" />
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/toggleAndroidKeyBoard"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:thumbTint="@color/themeColor"
+                    app:trackTint="@color/gray_light" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- FPS Limit -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="16dp"
+            android:layout_marginBottom="12dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="1dp"
+            app:cardBackgroundColor="#5B333333"
+            app:strokeColor="#542E2E2E">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="10dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_fps_limit"
+                    android:textSize="16sp"
+                    android:textColor="@color/textColorPrimary" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="8dp">
+
+                    <SeekBar
+                        android:id="@+id/seekBarFpsLimit"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:max="2"
+                        android:progressBackgroundTint="@color/gray_light"
+                        android:progressTint="@color/themeColor"
+                        android:thumbTint="@color/themeColor" />
+
+                    <TextView
+                        android:id="@+id/seekBarFpsLimitValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="30"
+                        android:textSize="14sp"
+                        android:textColor="@color/textColorPrimary"
+                        android:layout_marginStart="8dp" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Chat Strings -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="16dp"
+            android:layout_marginBottom="12dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="1dp"
+            app:cardBackgroundColor="#5B333333"
+            app:strokeColor="#542E2E2E">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="10dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_chat_strings"
+                    android:textSize="16sp"
+                    android:textColor="@color/textColorPrimary" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="8dp">
+
+                    <SeekBar
+                        android:id="@+id/seekBarChatStrings"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:max="2"
+                        android:progressBackgroundTint="@color/gray_light"
+                        android:progressTint="@color/themeColor"
+                        android:thumbTint="@color/themeColor" />
+
+                    <TextView
+                        android:id="@+id/seekBarChatStringsValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="5"
+                        android:textSize="14sp"
+                        android:textColor="@color/textColorPrimary"
+                        android:layout_marginStart="8dp" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Game Type + Delete Game Button -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="16dp"
+            android:layout_marginBottom="12dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="1dp"
+            app:cardBackgroundColor="#5B333333"
+            app:strokeColor="#542E2E2E">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="10dp">
+
+                <TextView
+                    android:id="@+id/textGameType"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Game type: Full"
+                    android:textSize="16sp"
+                    android:textColor="@color/textColorPrimary" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonDeleteFiles"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_delete_game"
+                    android:textSize="14sp"
+                    android:textColor="@color/gray_light"
+                    style="@style/OutlinedCurvedButton" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Export Logs -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/layoutExportLogs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:cardCornerRadius="16dp"
+            android:layout_marginBottom="12dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="1dp"
+            app:cardBackgroundColor="#5B333333"
+            app:strokeColor="#542E2E2E">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="10dp">
+
+                <TextView
+                    android:id="@+id/textExportLogs"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Export Logs"
+                    android:textSize="16sp"
+                    android:textColor="@color/textColorPrimary" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonExportLogs"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_export_logs"
+                    android:textSize="14sp"
+                    android:textColor="@color/gray_light"
+                    style="@style/OutlinedCurvedButton" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
     </LinearLayout>
-
-</LinearLayout>
+</ScrollView>

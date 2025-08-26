@@ -1,48 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-     xmlns:android="http://schemas.android.com/apk/res/android"
-     xmlns:app="http://schemas.android.com/apk/res-auto"
-     android:layout_height="wrap_content"
-     android:layout_width="match_parent"
-     android:padding="8dp"
-     android:orientation="horizontal">
-
-    <ImageView
-         android:layout_height="24dp"
-         android:layout_width="24dp"
-         android:contentDescription="Lock status icon"
-         android:id="@+id/imgLockStatus"
-         android:layout_gravity="center_vertical" />
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:clickable="true"
+    android:focusable="true"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="1dp"
+    app:cardBackgroundColor="#5B333333"
+    app:strokeColor="#542E2E2E">
 
     <LinearLayout
-         android:layout_height="wrap_content"
-         android:layout_width="match_parent"
-         android:padding="8dp"
-         android:orientation="vertical">
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="12dp">
 
-        <TextView
-             android:layout_height="wrap_content"
-             android:layout_width="wrap_content"
-             android:gravity="start"
-             android:textSize="22sp"
-             android:textColor="@color/textColorPrimary"
-             android:id="@+id/tvServerName" />
+        <!-- Keep this EXACT id so your fragment can keep controlling the image -->
+        <ImageView
+            android:id="@+id/imgLockStatus"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginEnd="12dp"
+            android:contentDescription="@string/app_name"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_lock_red" />
 
-        <TextView
-             android:layout_height="wrap_content"
-             android:layout_width="wrap_content"
-             android:gravity="start"
-             android:textSize="15sp"
-             android:textColor="@color/textColorPrimary"
-             android:id="@+id/tvServerInfo"
-             android:paddingTop="8dp" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvServerName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Server Name"
+                android:textColor="@color/textColorPrimary"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvServerInfo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="127.0.0.1:7777 • 50/100 players"
+                android:textColor="@color/gray_light"
+                android:textSize="14sp" />
+        </LinearLayout>
 
     </LinearLayout>
-
-    <com.google.android.material.divider.MaterialDivider
-         android:layout_height="1dp"
-         android:layout_width="match_parent"
-         app:dividerColor="@color/themeColor"
-         app:dividerThickness="1dp" />
-
-</LinearLayout>
+</com.google.android.material.card.MaterialCardView>

@@ -109,6 +109,15 @@ public void onResume() {
                     showServerDetailsDialog(server);
                 }
             });
+
+            holder.itemView.setTranslationY(20f);
+            holder.itemView.setAlpha(0f);
+            holder.itemView.animate()
+                    .translationY(0f)
+                    .alpha(1f)
+                    .setDuration(200)
+                    .setStartDelay(20L * (position % 10)) // subtle stagger
+                    .start();
         }
 
         @Override
