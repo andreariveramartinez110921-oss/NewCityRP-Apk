@@ -1,9 +1,21 @@
-
 plugins {
     id 'com.android.application'
     id 'com.google.gms.google-services'
     id 'com.google.firebase.crashlytics'
 }
+
+// Load version.properties
+def versionPropsFile = file('version.properties')
+def versionProps = new Properties()
+versionProps.load(new FileInputStream(versionPropsFile))
+
+// Construct versionName from properties
+def versionMajor = versionProps['VERSION_MAJOR'].toInteger()
+def versionMinor = versionProps['VERSION_MINOR'].toInteger()
+def versionSuffix = versionProps['VERSION_SUFFIX']
+
+// Construct versionName as a string
+def computedVersionName = "${versionMajor}.${versionMinor}-${versionSuffix}"
 
 android {
     namespace 'com.newcityrp.launcher'
@@ -13,12 +25,12 @@ android {
         applicationId "com.newcityrp.launcher"
         minSdk 26
         targetSdk 34
-        versionCode 2
-        versionName "1.1-beta"
+        versionCode versionProps['VERSION_CODE'].toInteger()
+        versionName computedVersionName
         
         vectorDrawables { 
             useSupportLibrary true
-        }
+        } 
 
         ndk {
             abiFilters 'armeabi-v7a', 'arm64-v8a'
@@ -81,7 +93,48 @@ android {
         viewBinding true
         prefab true // Required for native dependencies
     }
-    
+}
+
+// Task to increment version for release builds
+task incrementVersion {
+    doLast {
+        // Increment version code
+        def versionCode = versionProps['VERSION_CODE'].toInteger() + 1
+        versionProps['VERSION_CODE'] = versionCode.toString()
+
+        // Increment minor version (e.g., 1.0-beta -> 1.1-beta)
+        versionMinor = versionProps['VERSION_MINOR'].toInteger() + 1
+        versionProps['VERSION_MINOR'] = versionMinor.toString()
+
+        // Save updated properties
+        versionProps.store(versionPropsFile.newWriter(), null)
+        println "Version Code: $versionCode, Version Name: ${versionMajor}.${versionMinor}-${versionSuffix}"
+    }
+}
+
+task incrementMajorVersion {
+    doLast {
+        // Increment version code
+        def versionCode = versionProps['VERSION_CODE'].toInteger() + 1
+        versionProps['VERSION_CODE'] = versionCode.toString()
+
+        // Increment major version, reset minor
+        versionMajor = versionProps['VERSION_MAJOR'].toInteger() + 1
+        versionProps['VERSION_MAJOR'] = versionMajor.toString()
+        versionProps['VERSION_MINOR'] = "0" // Reset minor version
+
+        // Save updated properties
+        versionProps.store(versionPropsFile.newWriter(), null)
+        println "Version Code: $versionCode, Version Name: ${versionMajor}.0-${versionProps['VERSION_SUFFIX']}"
+    }
+}
+
+task setStableVersion {
+    doLast {
+        versionProps['VERSION_SUFFIX'] = "release"
+        versionProps.store(versionPropsFile.newWriter(), null)
+        println "Version suffix set to: release"
+    }
 }
 
 dependencies {

@@ -86,3 +86,6 @@ lint/tmp/
 .androidide
 
 .idea/
+
+app/release/output-metadata.json
+app/debug/output-metadata.json

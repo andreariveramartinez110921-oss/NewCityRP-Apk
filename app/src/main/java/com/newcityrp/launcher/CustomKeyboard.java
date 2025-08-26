@@ -3,6 +3,7 @@ package com.newcityrp.launcher;
 import android.app.Activity;
 import android.content.Context;
 import android.text.Editable;
+import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
@@ -211,6 +212,10 @@ public class CustomKeyboard {
         // translate up by height (negative translationY moves view upward)
         float target = (height > 0) ? -height : 0f;
         mInputLayout.animate().translationY(target).setDuration(160).start();
+
+        if(height == 0) {
+            HideInputLayout();
+        }
     }
 
     public void ShowInputLayout() {

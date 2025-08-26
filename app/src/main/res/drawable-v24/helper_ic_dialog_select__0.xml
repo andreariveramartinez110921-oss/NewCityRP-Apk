@@ -10,7 +10,7 @@
     xmlns:aapt="http://schemas.android.com/aapt">
 
     <item
-        android:color="#002AFF"
+        android:color="@color/colorAccent"
         android:offset="0.0" />
 
     <item
