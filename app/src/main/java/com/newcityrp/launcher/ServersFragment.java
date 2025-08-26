@@ -6,6 +6,7 @@ import android.content.Context;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -21,13 +22,18 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
+import com.google.android.material.button.MaterialButton;
+import java.util.regex.Pattern;
 
 public class ServersFragment extends Fragment {
 
     private ServerListRepository serverListRepository;
     private AlertManager alertManager;
+    private LogManager logManager;
     private FavoriteManager favoriteManager;
     private RecyclerView recyclerView;
+    private MaterialButton btnHosted, btnFavorite, addNewServerButton;
+    private boolean isHostedMode = true;
     private final List<AsyncTask<?, ?, ?>> runningTasks = new ArrayList<>();
 
     @Override
@@ -36,6 +42,7 @@ public class ServersFragment extends Fragment {
         serverListRepository = new ServerListRepository(requireContext());
         alertManager = new AlertManager(requireActivity());
         favoriteManager = new FavoriteManager(requireContext());
+        logManager = new LogManager(requireContext());
     }
 
     @Nullable
@@ -44,9 +51,66 @@ public class ServersFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_servers, container, false);
 
         recyclerView = view.findViewById(R.id.recyclerViewServers);
+        btnHosted = view.findViewById(R.id.btnHosted);
+        btnFavorite = view.findViewById(R.id.btnFavorite);
+        addNewServerButton = view.findViewById(R.id.addNewServerButton);
+
+        setupToggleButtons();
         loadServerList();
 
         return view;
+    }
+
+    private void setupToggleButtons() {
+        btnHosted.setOnClickListener(v -> {
+            if (!isHostedMode) {
+                switchToHostedMode();
+            }
+        });
+
+        btnFavorite.setOnClickListener(v -> {
+            if (isHostedMode) {
+                switchToFavoriteMode();
+            }
+        });
+
+        addNewServerButton.setOnClickListener(v -> showAddServerDialog());
+    }
+
+    private void switchToHostedMode() {
+        isHostedMode = true;
+        updateToggleButtonsUI();
+        loadServerList();
+    }
+
+    private void switchToFavoriteMode() {
+        isHostedMode = false;
+        updateToggleButtonsUI();
+        loadFavoriteServers();
+    }
+
+    private void updateToggleButtonsUI() {
+        if (isHostedMode) {
+            btnHosted.setBackgroundTintList(getResources().getColorStateList(R.color.colorPrimary));
+            btnHosted.setTextColor(getResources().getColor(R.color.textColorPrimary));
+            btnFavorite.setBackgroundTintList(getResources().getColorStateList(android.R.color.transparent));
+            btnFavorite.setTextColor(getResources().getColor(R.color.textColorSecondary));
+            addNewServerButton.setVisibility(View.GONE);
+        } else {
+            btnFavorite.setBackgroundTintList(getResources().getColorStateList(R.color.colorPrimary));
+            btnFavorite.setTextColor(getResources().getColor(R.color.textColorPrimary));
+            btnHosted.setBackgroundTintList(getResources().getColorStateList(android.R.color.transparent));
+            btnHosted.setTextColor(getResources().getColor(R.color.textColorSecondary));
+            addNewServerButton.setVisibility(View.VISIBLE);
+        }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (!isHostedMode) {
+            loadFavoriteServers();
+        }
     }
 
     @Override
@@ -115,6 +179,23 @@ public class ServersFragment extends Fragment {
         ServerAdapter adapter = new ServerAdapter(serverList, getContext());
         recyclerView.setAdapter(adapter);
         
+        
+        // Refresh server data asynchronously
+        Context appContext = getContext() != null ? getContext().getApplicationContext() : null;
+        for (Server server : serverList) {
+            FetchServerDetailsTask task = new FetchServerDetailsTask(server, adapter, appContext);
+            runningTasks.add(task);
+            task.execute();
+        }
+    }
+
+    private void loadFavoriteServers() {
+        List<Server> serverList = favoriteManager.getFavoriteServersAsObjects();
+        
+        // Setup RecyclerView
+        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        ServerAdapter adapter = new ServerAdapter(serverList, getContext());
+        recyclerView.setAdapter(adapter);
         
         // Refresh server data asynchronously
         Context appContext = getContext() != null ? getContext().getApplicationContext() : null;
@@ -237,6 +318,10 @@ public class ServersFragment extends Fragment {
                     imgFavoriteServer.setImageResource(R.drawable.ic_heart_red);
                     favoriteManager.addServerToFavorites(server);
                 }
+                // Refresh favorite list if currently in favorite mode
+                if (!isHostedMode) {
+                    loadFavoriteServers();
+                }
             }
         });
 
@@ -261,6 +346,71 @@ public class ServersFragment extends Fragment {
                 }
             }
         });
+    }
+    
+    // Show a dialog for user to enter server IP and port
+    private void showAddServerDialog() {
+        View dialogView = LayoutInflater.from(getContext()).inflate(R.layout.dialog_add_server, null);
+
+        EditText ipInput = dialogView.findViewById(R.id.ipInput);
+        MaterialButton btnAdd = dialogView.findViewById(R.id.btnAdd);
+        MaterialButton btnCancel = dialogView.findViewById(R.id.btnCancel);
+
+        CustomDialog customDialog = new CustomDialog(requireContext());
+        AlertDialog dialog = customDialog.showCustomDialog(dialogView);
+        
+        btnAdd.setOnClickListener(v -> {
+            String ipAddress = ipInput.getText().toString().trim();
+            
+            // Validate IP and port input
+            if (isValidIpPort(ipAddress)) {
+                    String[] parts = ipAddress.split(":");
+                    String ip = parts[0];
+                    int port = (parts.length > 1) ? Integer.parseInt(parts[1]) : 7777; // Default port 7777 if missing
+
+                addServerToFavorites(ip, port);
+                dialog.cancel();
+            } else {
+                Toast.makeText(getContext(), "Invalid IP or port format!", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        btnCancel.setOnClickListener(v -> dialog.cancel());
+    }
+
+    // Validate IP and port based on regex patterns
+    private boolean isValidIpPort(String valueOf) {
+        // Regex to match IP or domain with optional port
+        Pattern compile = Pattern.compile("^(((?!-)[A-Za-z0-9-]{1,63}(?<!-)\\.)+[A-Za-z]{2,6}|localhost|(([0-9]{1,3}\\.){3})[0-9]{1,3}):[0-9]{1,5}$");
+        // Regex to match IP or domain without port
+        Pattern compile2 = Pattern.compile("^(((?!-)[A-Za-z0-9-]{1,63}(?<!-)\\.)+[A-Za-z]{2,6}|localhost|(([0-9]{1,3}\\.){3})[0-9]{1,3})$");
+
+        // Check if the input matches either regex
+        if (compile.matcher(valueOf).matches() || compile2.matcher(valueOf).matches()) {
+            int i = 7777;
+            String str = ":";
+            if (valueOf.contains(str)) {
+                String[] split = valueOf.split(str);
+                String str2 = split[0];
+                i = Integer.parseInt(split[1]);  // Parse port if provided
+                valueOf = str2;  // Update the valueOf with the IP
+            }
+            return true;  // Valid input
+        }
+        return false;  // Invalid input
+    }
+
+    // Add the server to favorites
+    private void addServerToFavorites(String ipAddress, int port) {
+        Server server = new Server("loading", ipAddress, port, false, 0, 100);
+        // Assuming FavoriteManager handles adding servers to a list or database
+        if (!favoriteManager.isServerFavorite(server)) {
+            favoriteManager.addServerToFavorites(server);
+            Toast.makeText(getContext(), "Server added to favorites!", Toast.LENGTH_SHORT).show();
+            loadFavoriteServers();
+        } else {
+            Toast.makeText(getContext(), "Server already in favorites!", Toast.LENGTH_SHORT).show();
+        }
     }
     
     private class FetchServerDetailsTask extends AsyncTask<Void, Void, String[]> {
@@ -299,17 +449,49 @@ public class ServersFragment extends Fragment {
             // Fragment mungkin sudah dilepas, pastikan masih ter-attach sebelum menyentuh UI
             if (!isAdded()) return;
             if (serverInfo != null) {
-                server.setName(serverInfo[3]);
-                server.setHasPassword(Boolean.parseBoolean(serverInfo[0]));
-                
+                // Check if name, online players, or max players are different before updating
+                String newName = serverInfo[3];
+                boolean hasPassword = Boolean.parseBoolean(serverInfo[0]);
+                int newOnlinePlayers = 0;
+                int newMaxPlayers = 0;
+
                 try {
-                    server.setOnlinePlayers(Integer.parseInt(serverInfo[1]));
-                    server.setMaxPlayers(Integer.parseInt(serverInfo[2]));
-                }
-                catch (NumberFormatException e) {
+                    newOnlinePlayers = Integer.parseInt(serverInfo[1]);
+                    newMaxPlayers = Integer.parseInt(serverInfo[2]);
+                } catch (NumberFormatException e) {
                     e.printStackTrace();
                 }
-                adapter.updateServer(server);
+
+                // Only update if any of the details have changed
+                boolean shouldUpdate = false;
+
+                if (!server.getName().equals(newName)) {
+                    server.setName(newName);
+                    shouldUpdate = true;
+                }
+
+                if (server.getOnlinePlayers() != newOnlinePlayers) {
+                    server.setOnlinePlayers(newOnlinePlayers);
+                    shouldUpdate = true;
+                }
+
+                if (server.getMaxPlayers() != newMaxPlayers) {
+                    server.setMaxPlayers(newMaxPlayers);
+                    shouldUpdate = true;
+                }
+
+                if (server.hasPassword() != hasPassword) {
+                    server.setHasPassword(hasPassword);
+                    shouldUpdate = true;
+                }
+
+                // If any data has changed, update the server details
+                if (shouldUpdate) {
+                    if (!isHostedMode) {
+                        favoriteManager.updateFavoriteServerDetails(server);  // Update in favorites list
+                    }
+                    adapter.updateServer(server);  // Update the UI
+                }
             } 
         }
     }
