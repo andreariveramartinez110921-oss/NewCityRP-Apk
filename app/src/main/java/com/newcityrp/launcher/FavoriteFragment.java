@@ -15,13 +15,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import org.json.JSONArray;
 import android.os.AsyncTask;
-import org.json.JSONException;
-import org.json.JSONObject;
-import java.util.ArrayList;
 import java.util.List;
-import android.content.DialogInterface;
 import android.text.InputType;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -143,9 +138,8 @@ public void onResume() {
     }
 
     public void showServerDetailsDialog(Server server) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
+        CustomDialog Cdialog = new CustomDialog(requireContext());
         View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_server_details, null);
-        builder.setView(dialogView);
 
         TextView tvServerNameDetail = dialogView.findViewById(R.id.tvServerNameDetail);
         TextView tvServerIPPortDetail = dialogView.findViewById(R.id.tvServerIPPortDetail);
@@ -174,9 +168,7 @@ public void onResume() {
             imgFavoriteServer.setImageResource(R.drawable.ic_heart_white);
         }
 
-        AlertDialog dialog = builder.create();
-        dialog.show();
-        
+        AlertDialog dialog = Cdialog.showCustomDialog(dialogView);
         
         imgFavoriteServer.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -217,25 +209,16 @@ public void onResume() {
     
         // Show a dialog for user to enter server IP and port
     private void showAddServerDialog() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), R.style.CustomAlertDialog);
-        builder.setTitle("Add Server");
+        View dialogView = LayoutInflater.from(getContext()).inflate(R.layout.dialog_add_server, null);
 
-        // Linear layout for input fields
-        LinearLayout layout = new LinearLayout(getContext());
-        layout.setOrientation(LinearLayout.VERTICAL);
+        EditText ipInput = dialogView.findViewById(R.id.ipInput);
+        MaterialButton btnAdd = dialogView.findViewById(R.id.btnAdd);
+        MaterialButton btnCancel = dialogView.findViewById(R.id.btnCancel);
 
-        // Input for IP and port
-        final EditText ipInput = new EditText(getContext());
-        ipInput.setHint("Server IP:Port (e.g., 127.0.0.1:7777 or localhost)");
-        ipInput.setInputType(InputType.TYPE_CLASS_TEXT);
-        ipInput.setHintTextColor(Color.WHITE);
-        ipInput.setHighlightColor(Color.GREEN);
-        ipInput.setTextColor(Color.WHITE);
-        layout.addView(ipInput);
-
-        builder.setView(layout);
-
-        builder.setPositiveButton("Add", (dialog, which) -> {
+        CustomDialog customDialog = new CustomDialog(requireContext());
+        AlertDialog dialog = customDialog.showCustomDialog(dialogView);
+        
+        btnAdd.setOnClickListener(v -> {
             String ipAddress = ipInput.getText().toString().trim();
             
             // Validate IP and port input
@@ -245,13 +228,13 @@ public void onResume() {
                     int port = (parts.length > 1) ? Integer.parseInt(parts[1]) : 7777; // Default port 7777 if missing
 
                 addServerToFavorites(ip, port);
+                dialog.cancel();
             } else {
                 Toast.makeText(getContext(), "Invalid IP or port format!", Toast.LENGTH_SHORT).show();
             }
         });
 
-        builder.setNegativeButton("Cancel", (dialog, which) -> dialog.cancel());
-        builder.show();
+        btnCancel.setOnClickListener(v -> dialog.cancel());
     }
 
     // Validate IP and port based on regex patterns

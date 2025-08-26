@@ -8,6 +8,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.Window;
 import android.widget.TextView;
+import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.button.MaterialButton;
 
@@ -18,9 +19,11 @@ public class CustomDialog {
     private final TextView messageView;
     private final MaterialButton positiveButton;
     private final MaterialButton negativeButton;
+    private final Context context;
 
     public CustomDialog(Context context) {
         dialog = new Dialog(context);
+        this.context = context;
 
         // Use custom layout
         View view = LayoutInflater.from(context).inflate(R.layout.dialog_confirm, null);
@@ -30,6 +33,7 @@ public class CustomDialog {
         // Transparent background for glass effect
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            dialog.getWindow().getAttributes().windowAnimations = R.style.CustomDialogAnimation;
         }
 
         // Grab references
@@ -41,6 +45,30 @@ public class CustomDialog {
         // Default dismiss behavior
         positiveButton.setOnClickListener(v -> dismiss());
         negativeButton.setOnClickListener(v -> dismiss());
+    }
+
+    /**
+     * Shows a fully custom view in a dialog
+     */
+    public AlertDialog showCustomDialog(View customView) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        builder.setView(customView);
+
+        AlertDialog dialog = builder.create();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            dialog.getWindow().setWindowAnimations(R.style.CustomDialogAnimation);
+        }
+        dialog.show();
+        return dialog;
+    }
+
+    /**
+     * Inflate and show a dialog from a layout resource
+     */
+    public AlertDialog showCustomDialog(int layoutResId) {
+        View customView = LayoutInflater.from(context).inflate(layoutResId, null);
+        return showCustomDialog(customView);
     }
 
     public CustomDialog setTitle(String title) {

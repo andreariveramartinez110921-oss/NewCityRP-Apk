@@ -1,76 +1,98 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-     xmlns:android="http://schemas.android.com/apk/res/android"
-     android:layout_height="wrap_content"
-     android:layout_width="match_parent"
-     android:background="@color/backgroundColor"
-     android:padding="16dp"
-     android:orientation="vertical">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:background="@drawable/dialog_background"
+    android:elevation="8dp">
+
+    <!-- Title -->
+    <TextView
+        android:id="@+id/tvServerNameDetail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Server Name"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:textColor="@color/white"
+        android:gravity="center"
+        android:layout_marginBottom="12dp" />
+
+    <!-- Server Info -->
+    <TextView
+        android:id="@+id/tvServerIPPortDetail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="IP:Port"
+        android:textSize="16sp"
+        android:textColor="@color/gray_light"
+        android:gravity="center"
+        android:layout_marginBottom="6dp" />
 
     <TextView
-         android:layout_height="wrap_content"
-         android:layout_width="match_parent"
-         android:textSize="22sp"
-         android:textColor="@color/textColorPrimary"
-         android:id="@+id/tvServerNameDetail"
-         android:textStyle="bold" />
+        android:id="@+id/tvPlayerCountDetail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Players: 0/100"
+        android:textSize="16sp"
+        android:textColor="@color/gray_light"
+        android:gravity="center"
+        android:layout_marginBottom="16dp" />
 
-    <TextView
-         android:layout_height="wrap_content"
-         android:layout_width="match_parent"
-         android:textSize="20sp"
-         android:textColor="@color/textColorPrimary"
-         android:id="@+id/tvServerIPPortDetail" />
-
-    <TextView
-         android:layout_height="wrap_content"
-         android:layout_width="match_parent"
-         android:textSize="20sp"
-         android:textColor="@color/textColorPrimary"
-         android:id="@+id/tvPlayerCountDetail" />
-
+    <!-- Nickname -->
     <EditText
-         android:layout_height="wrap_content"
-         android:layout_width="match_parent"
-         android:hint="Enter Nickname"
-         android:textColorHint="@color/textColorPrimary"
-         android:textColor="@color/textColorPrimary"
-         android:inputType="text"
-         android:id="@+id/nicknameField" />
+        android:id="@+id/nicknameField"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter Nickname"
+        android:background="@drawable/edittext_background"
+        android:padding="10dp"
+        android:textColor="@color/white"
+        android:textColorHint="@color/gray_light"
+        android:inputType="textPersonName"
+        android:layout_marginBottom="12dp" />
 
+    <!-- Password -->
     <EditText
-         android:layout_height="wrap_content"
-         android:layout_width="match_parent"
-         android:hint="Enter Password (optional)"
-         android:textColorHint="@color/textColorPrimary"
-         android:textColor="@color/textColorPrimary"
-         android:inputType="textPassword"
-         android:id="@+id/passwordField" />
+        android:id="@+id/passwordField"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter Password (optional)"
+        android:background="@drawable/edittext_background"
+        android:padding="10dp"
+        android:textColor="@color/white"
+        android:textColorHint="@color/gray_light"
+        android:inputType="textPassword"
+        android:layout_marginBottom="20dp" />
 
+    <!-- Actions -->
     <LinearLayout
-         android:layout_height="wrap_content"
-         android:layout_width="match_parent"
-         android:orientation="horizontal"
-         android:paddingTop="16dp">
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center">
 
         <ImageView
-             android:layout_height="wrap_content"
-             android:layout_width="0dp"
-             android:src="@drawable/ic_play"
-             android:contentDescription="Join server"
-             android:gravity="start"
-             android:layout_weight="1"
-             android:id="@+id/imgJoinServer" />
+            android:id="@+id/imgJoinServer"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:src="@drawable/ic_play"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:padding="12dp"
+            android:contentDescription="Join server"
+            android:layout_marginEnd="40dp" />
 
         <ImageView
-             android:layout_height="wrap_content"
-             android:layout_width="0dp"
-             android:src="@drawable/ic_heart_white"
-             android:contentDescription="Favorite server"
-             android:gravity="end"
-             android:layout_weight="1"
-             android:id="@+id/imgFavoriteServer" />
-
+            android:id="@+id/imgFavoriteServer"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:src="@drawable/ic_heart_white"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:padding="12dp"
+            android:contentDescription="Favorite server"
+            android:layout_marginStart="40dp" />
     </LinearLayout>
 
 </LinearLayout>

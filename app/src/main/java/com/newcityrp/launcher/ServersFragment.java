@@ -6,7 +6,6 @@ import android.content.Context;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -187,9 +186,8 @@ public class ServersFragment extends Fragment {
     }
 
     public void showServerDetailsDialog(Server server) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
+        CustomDialog Cdialog = new CustomDialog(requireContext());
         View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_server_details, null);
-        builder.setView(dialogView);
 
         TextView tvServerNameDetail = dialogView.findViewById(R.id.tvServerNameDetail);
         TextView tvServerIPPortDetail = dialogView.findViewById(R.id.tvServerIPPortDetail);
@@ -218,8 +216,7 @@ public class ServersFragment extends Fragment {
             imgFavoriteServer.setImageResource(R.drawable.ic_heart_white);
         }
 
-        AlertDialog dialog = builder.create();
-        dialog.show();
+        AlertDialog dialog = Cdialog.showCustomDialog(dialogView);
 
         imgFavoriteServer.setOnClickListener(new View.OnClickListener() {
             @Override
