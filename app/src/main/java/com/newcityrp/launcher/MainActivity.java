@@ -67,19 +67,25 @@ public class MainActivity extends AppCompatActivity {
         viewPager.setAdapter(adapter);
 
         //default page
-        viewPager.setCurrentItem(0);
+        viewPager.setCurrentItem(2);
         bottomNavigationView.setSelectedItemId(R.id.nav_home);
 
         bottomNavigationView.setOnItemSelectedListener(item -> {
-            int itemId = item.getItemId();
-            if (itemId == R.id.nav_home) {
+
+            if (item.getItemId() == R.id.nav_info) {
                 viewPager.setCurrentItem(0);
                 return true;
-            } else if (itemId == R.id.nav_servers) {
+            } else if (item.getItemId() == R.id.nav_favorite) {
                 viewPager.setCurrentItem(1);
                 return true;
-            } else if (itemId == R.id.nav_settings) {
+            }  else if (item.getItemId() == R.id.nav_home) {
                 viewPager.setCurrentItem(2);
+                return true;
+            } else if (item.getItemId() == R.id.nav_servers) {
+                viewPager.setCurrentItem(3);
+                return true;
+            } else if (item.getItemId() == R.id.nav_settings) {
+                viewPager.setCurrentItem(4);
                 return true;
             }
             return false;
@@ -92,12 +98,18 @@ public class MainActivity extends AppCompatActivity {
                 super.onPageSelected(position);
                 switch (position) {
                     case 0:
-                        bottomNavigationView.setSelectedItemId(R.id.nav_home);
+                        bottomNavigationView.setSelectedItemId(R.id.nav_info);
                         break;
                     case 1:
-                        bottomNavigationView.setSelectedItemId(R.id.nav_servers);
+                        bottomNavigationView.setSelectedItemId(R.id.nav_favorite);
                         break;
                     case 2:
+                        bottomNavigationView.setSelectedItemId(R.id.nav_home);
+                        break;
+                    case 3:
+                        bottomNavigationView.setSelectedItemId(R.id.nav_servers);
+                        break;
+                    case 4:
                         bottomNavigationView.setSelectedItemId(R.id.nav_settings);
                         break;
                 }

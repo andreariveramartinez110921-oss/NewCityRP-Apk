@@ -1,107 +1,178 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout
-     xmlns:android="http://schemas.android.com/apk/res/android"
-     android:layout_height="match_parent"
-     android:layout_width="match_parent">
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
 
+    <!-- Background -->
     <ImageView
-         android:layout_height="match_parent"
-         android:layout_width="match_parent"
-         android:scaleType="centerCrop"
-         android:src="@drawable/background"
-         android:id="@+id/backgroundImage" />
+        android:id="@+id/backgroundImage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:src="@drawable/background" />
 
-    <LinearLayout
-         android:layout_height="wrap_content"
-         android:layout_width="match_parent"
-         android:layout_centerInParent="true"
-         android:gravity="center"
-         android:padding="24dp"
-         android:orientation="vertical">
+    <!-- Semi-transparent overlay for readability -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#80000000" />
 
-        <TextView
-             android:layout_height="wrap_content"
-             android:layout_width="wrap_content"
-             android:layout_marginBottom="16dp"
-             android:textSize="25sp"
-             android:textColor="@color/textColorPrimary"
-             android:id="@+id/downloadStatusText"
-             android:text="Checking Game Files..."
-             android:textStyle="bold" />
+    <!-- Center Card -->
+    <androidx.cardview.widget.CardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:layout_margin="24dp"
+        android:elevation="8dp"
+        app:cardCornerRadius="16dp"
+        app:cardBackgroundColor="@android:color/transparent">
 
         <LinearLayout
-             android:layout_height="wrap_content"
-             android:layout_width="match_parent"
-             android:layout_marginBottom="1dp"
-             android:orientation="horizontal">
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp"
+            android:gravity="center">
 
+            <!-- Status -->
             <TextView
-                 android:layout_height="wrap_content"
-                 android:layout_width="0dp"
-                 android:gravity="start"
-                 android:textSize="16sp"
-                 android:textColor="@color/textColorPrimary"
-                 android:layout_weight="1"
-                 android:id="@+id/currentFileText"
-                 android:text="" />
+                android:id="@+id/downloadStatusText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:text="Preparing to download..."
+                android:textColor="@color/textColorPrimary"
+                android:textSize="20sp"
+                android:textStyle="bold" />
 
+            <!-- Overall progress info -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/totalFileSizeText"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="start"
+                    android:text="800 MB"
+                    android:textColor="@color/textColorPrimary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/downloadSizeText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:text="0 MB"
+                    android:textColor="@color/textColorPrimary"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- Overall progress bar -->
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/downloadProgressBar"
+                android:layout_width="match_parent"
+                android:layout_height="8dp"
+                android:layout_marginBottom="16dp"
+                app:trackThickness="8dp"
+                app:indicatorColor="@color/themeColor"
+                app:trackColor="@color/progress_gray_dark" />
+
+            <!-- Per-file progress -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/currentFileText"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="start"
+                    android:text="NCRP.img"
+                    android:textColor="@color/textColorPrimary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/currentFilePercent"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:text="0%"
+                    android:textColor="@color/textColorPrimary"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- Per-file progress bar -->
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/currentFileProgressBar"
+                android:layout_width="match_parent"
+                android:layout_height="8dp"
+                android:layout_marginBottom="12dp"
+                app:trackThickness="8dp"
+                app:indicatorColor="@color/themeColor"
+                app:trackColor="@color/progress_gray_dark" />
+
+            <!-- Speed + ETA -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/downloadSpeedText"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="start"
+                    android:text="1 MB/s"
+                    android:textColor="@color/textColorPrimary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/estimatedTimeText"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="end"
+                    android:text="2 min left"
+                    android:textColor="@color/textColorPrimary"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- Error -->
             <TextView
-                 android:layout_height="wrap_content"
-                 android:layout_width="0dp"
-                 android:gravity="end"
-                 android:textSize="16sp"
-                 android:textColor="@color/textColorPrimary"
-                 android:layout_weight="1"
-                 android:id="@+id/downloadSizeText"
-                 android:text="" />
+                android:id="@+id/downloadErrorText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text=""
+                android:textColor="@color/colorRed"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <!-- Cancel button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCancelDownload"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Cancel Download"
+                android:textColor="@color/themeColor"
+                android:textSize="16sp"
+                style="@style/OutlinedCurvedButton"
+                app:cornerRadius="12dp" />
 
         </LinearLayout>
-
-        <ProgressBar
-             android:layout_height="wrap_content"
-             android:layout_width="match_parent"
-             android:layout_marginBottom="1dp"
-             android:progressTint="@color/themeColor"
-             style="@style/Widget.AppCompat.ProgressBar.Horizontal"
-             android:id="@+id/downloadProgressBar" />
-
-        <LinearLayout
-             android:layout_height="wrap_content"
-             android:layout_width="match_parent"
-             android:orientation="horizontal">
-
-            <TextView
-                 android:layout_height="wrap_content"
-                 android:layout_width="0dp"
-                 android:gravity="start"
-                 android:textSize="16sp"
-                 android:textColor="@color/textColorPrimary"
-                 android:layout_weight="1"
-                 android:id="@+id/downloadSpeedText"
-                 android:text="" />
-
-            <TextView
-                 android:layout_height="wrap_content"
-                 android:layout_width="0dp"
-                 android:gravity="end"
-                 android:textSize="16sp"
-                 android:textColor="@color/textColorPrimary"
-                 android:layout_weight="1"
-                 android:id="@+id/estimatedTimeText"
-                 android:text="" />
-
-        </LinearLayout>
-
-        <TextView
-             android:layout_height="wrap_content"
-             android:layout_width="wrap_content"
-             android:layout_marginTop="16dp"
-             android:textSize="25sp"
-             android:textColor="@color/textColorPrimary"
-             android:id="@+id/downloadErrorText"
-             android:text=""
-             android:textStyle="bold" />
-
-    </LinearLayout>
+    </androidx.cardview.widget.CardView>
 
 </RelativeLayout>

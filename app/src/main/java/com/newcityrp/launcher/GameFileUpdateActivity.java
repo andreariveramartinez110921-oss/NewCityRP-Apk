@@ -3,210 +3,211 @@ package com.newcityrp.launcher;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.WindowManager;
+import android.widget.Button;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.os.AsyncTask;
 import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.Observer;
+import androidx.work.Constraints;
+import androidx.work.Data;
+import androidx.work.ExistingWorkPolicy;
+import androidx.work.NetworkType;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.WorkInfo;
+import androidx.work.WorkManager;
+import java.util.UUID;
 
 public class GameFileUpdateActivity extends AppCompatActivity {
 
-    private DownloadHelper downloadHelper;
+    private static final String DOWNLOAD_WORK_NAME = "samp_game_file_download";
+    private static final String DOWNLOAD_TAG = "samp_download_task";
+
     private LogManager logManager;
     private UtilManager utilManager;
+
     private TextView downloadStatusText;
     private TextView downloadErrorText;
     private TextView currentFileText;
+    private TextView totalFileSizeText;
+    private TextView currentFilePercent;
     private TextView downloadSizeText;
     private TextView downloadSpeedText;
     private TextView estimatedTimeText;
     private ProgressBar downloadProgressBar;
-    private DownloadFilesTask downloadTask;
-    private long totalSize;
+    private ProgressBar currentFileProgressBar;
+
+    private UUID workId;
+    private Observer<WorkInfo> workObserver;
+    private CustomDialog cancelDialog;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_game_file_update); // Use the XML layout you provided
+        setContentView(R.layout.activity_game_file_update);
 
         // Initialize views
         downloadStatusText = findViewById(R.id.downloadStatusText);
         downloadErrorText = findViewById(R.id.downloadErrorText);
         currentFileText = findViewById(R.id.currentFileText);
+        totalFileSizeText = findViewById(R.id.totalFileSizeText);
+        currentFilePercent = findViewById(R.id.currentFilePercent);
         downloadSizeText = findViewById(R.id.downloadSizeText);
         downloadSpeedText = findViewById(R.id.downloadSpeedText);
         estimatedTimeText = findViewById(R.id.estimatedTimeText);
         downloadProgressBar = findViewById(R.id.downloadProgressBar);
+        currentFileProgressBar = findViewById(R.id.currentFileProgressBar);
 
-        downloadHelper = new DownloadHelper(this);
         logManager = new LogManager(this);
         utilManager = new UtilManager(this);
 
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
-        logManager.logDebug("========GameFileUpdateActivity========");
-        // Directly start the download process as soon as the activity is created
-        downloadTask = new DownloadFilesTask();
-        downloadTask.execute();
-    }
-    
-    private String formatSize(long sizeInBytes) {
-        final String[] units = {"B", "KB", "MB", "GB", "TB"};
-        double size = sizeInBytes;
-        int unitIndex = 0;
+        // Initialize work observer
+        initializeWorkObserver();
 
-        while (size >= 1024 && unitIndex < units.length - 1) {
-            size /= 1024;
-            unitIndex++;
-        }
+        // Check for existing work and start/resume download
+        initializeDownload();
 
-        return String.format("%.2f %s", size, units[unitIndex]);
+        Button cancelBtn = findViewById(R.id.btnCancelDownload);
+        cancelBtn.setOnClickListener(v -> onBackPressed());
     }
 
-    public class DownloadProgressData {
-        private int progressPercent;
-        private DownloadHelper.FileData currentFile;
-        private String speed;
-        private String estimatedTimeLeft;
-        private String downloadedSize;
+    private void initializeWorkObserver() {
+        workObserver = workInfo -> {
+            if (workInfo == null) return;
 
-        public DownloadProgressData(int progressPercent, DownloadHelper.FileData currentFile, String speed, String estimatedTimeLeft, String downloadedSize) {
-            this.progressPercent = progressPercent;
-            this.currentFile = currentFile;
-            this.speed = speed;
-            this.estimatedTimeLeft = estimatedTimeLeft;
-            this.downloadedSize = downloadedSize;
-        }
+            // Handle progress updates
+            Data progress = workInfo.getProgress();
+            if (progress != null) {
+                int overall = progress.getInt(DownloadWorker.PROGRESS_OVERALL, -1);
+                int filePercent = progress.getInt(DownloadWorker.PROGRESS_FILE, -1);
+                String fileName = progress.getString(DownloadWorker.PROGRESS_FILE_NAME);
+                String downloaded = progress.getString(DownloadWorker.PROGRESS_DOWNLOADED);
+                String totalFileSize = progress.getString(DownloadWorker.PROGRESS_TOTAL_SIZE);
+                String speed = progress.getString(DownloadWorker.PROGRESS_SPEED);
+                String eta = progress.getString(DownloadWorker.PROGRESS_ETA);
 
-        public int getProgressPercent() {
-            return progressPercent;
-        }
+                if (overall >= 0) {
+                    downloadProgressBar.setProgress(overall);
+                    currentFileProgressBar.setProgress(filePercent);
+                    downloadStatusText.setText("Downloading... " + overall + "%");
+                    currentFilePercent.setText(filePercent + "%");
+                    if (fileName != null) currentFileText.setText(fileName);
+                    if (downloaded != null) downloadSizeText.setText(downloaded);
+                    if (totalFileSize != null) totalFileSizeText.setText(totalFileSize);
+                    if (speed != null) downloadSpeedText.setText(speed);
+                    if (eta != null) estimatedTimeText.setText(eta + " left");
+                }
+            }
 
-        public DownloadHelper.FileData getCurrentFile() {
-            return currentFile;
-        }
+            // Handle work state
+            WorkInfo.State state = workInfo.getState();
+            if (state == WorkInfo.State.SUCCEEDED) {
+                Toast.makeText(this, "Game files updated successfully!", Toast.LENGTH_SHORT).show();
+                utilManager.launchMainActivityFreshly(this);
+            } else if (state == WorkInfo.State.FAILED) {
+                Toast.makeText(this, "Download failed. Please retry.", Toast.LENGTH_LONG).show();
+                utilManager.launchMainActivityFreshly(this);
+            } else if (state == WorkInfo.State.CANCELLED) {
+                Toast.makeText(this, "Download cancelled.", Toast.LENGTH_SHORT).show();
+                utilManager.launchMainActivityFreshly(this);
+            }
+        };
+    }
 
-        public String getSpeed() {
-            return speed;
-        }
+    private void initializeDownload() {
+        WorkManager workManager = WorkManager.getInstance(getApplicationContext());
 
-        public String getEstimatedTimeLeft() {
-            return estimatedTimeLeft;
-        }
+        // Check if download is already running
+        workManager.getWorkInfosByTagLiveData(DOWNLOAD_TAG).observe(this, workInfos -> {
+            boolean isWorkActive = workInfos.stream().anyMatch(workInfo ->
+                    workInfo.getState() == WorkInfo.State.ENQUEUED ||
+                            workInfo.getState() == WorkInfo.State.RUNNING
+            );
 
-        public String getDownloadedSize() {
-            return downloadedSize;
+            if (isWorkActive) {
+                // Update UI for ongoing download
+                updateUIForOngoingDownload(workInfos);
+            } else {
+                // No active download, start a new one
+                startDownloadWork();
+            }
+        });
+    }
+
+    private void startDownloadWork() {
+        downloadStatusText.setText("Preparing to download...");
+        WorkManager workManager = WorkManager.getInstance(getApplicationContext());
+
+        // Build OneTimeWorkRequest with constraints and tag
+        OneTimeWorkRequest workRequest = new OneTimeWorkRequest.Builder(DownloadWorker.class)
+                .addTag(DOWNLOAD_TAG)
+                .setConstraints(new Constraints.Builder()
+                        .setRequiredNetworkType(NetworkType.CONNECTED)
+                        .build())
+                .build();
+
+        workId = workRequest.getId();
+
+        // Enqueue with KEEP policy to avoid duplicates
+        workManager.enqueueUniqueWork(
+                DOWNLOAD_WORK_NAME,
+                ExistingWorkPolicy.KEEP,
+                workRequest
+        );
+
+        // Observe work progress
+        workManager.getWorkInfoByIdLiveData(workId).observe(this, workObserver);
+    }
+
+    private void updateUIForOngoingDownload(java.util.List<WorkInfo> workInfos) {
+        for (WorkInfo workInfo : workInfos) {
+            if (workInfo.getState() == WorkInfo.State.ENQUEUED || workInfo.getState() == WorkInfo.State.RUNNING) {
+                workId = workInfo.getId();
+                WorkManager.getInstance(getApplicationContext())
+                        .getWorkInfoByIdLiveData(workId)
+                        .observe(this, workObserver);
+                break;
+            }
         }
     }
 
     @Override
     public void onBackPressed() {
-        new CustomDialog(this)
-            .setMessage("Are you sure you want to cancel the download?")
-            .setCancelable(false)
-            .setPositiveButton("Yes", vi -> {
-                finish();
-                Intent intent = new Intent(this, MainActivity.class);
-                startActivity(intent);
-            })
-            .setNegativeButton("No", vi -> {
-                // Just dismiss
-            })
-            .show();
-    }
-
-    // Start the download process
-    private class DownloadFilesTask extends AsyncTask<Void, DownloadProgressData, String> {
-
-        @Override
-        protected void onPreExecute() {
-            // Initial setup before download
-            downloadStatusText.setText("Preparing to download...");
-        }
-
-        @Override
-        protected String doInBackground(Void... voids) {
-            downloadHelper.getMissingFilesAndSizes(missingFiles -> {
-                if (missingFiles == null || missingFiles.isEmpty()) {
-                    runOnUiThread(() -> {
-                        Toast.makeText(GameFileUpdateActivity.this, "No files to update.", Toast.LENGTH_SHORT).show();
-                        utilManager.launchMainActivityFreshly(GameFileUpdateActivity.this);
-                    });
-                    return;
-                }
-
-                totalSize = downloadHelper.getTotalSize(missingFiles);
-                runOnUiThread(() -> downloadSizeText.setText(formatSize(totalSize)));
-
-                downloadHelper.downloadFiles(missingFiles, new DownloadHelper.DownloadCallback() {
-                    @Override
-                    public void onProgressUpdate(int progressPercent, DownloadHelper.FileData currentFile, String speed, String estimatedTimeLeft, String downloadedSize) {
-                        // Create a DownloadProgressData object and publish the progress
-                        DownloadProgressData progressData = new DownloadProgressData(progressPercent, currentFile, speed, estimatedTimeLeft, downloadedSize);
-                        publishProgress(progressData);
-
-                        // Optionally release references after progress update
-                        currentFile = null;  // Free memory by nullifying large object
+        cancelDialog = new CustomDialog(this)
+                .setMessage("Are you sure you want to cancel the download?")
+                .setCancelable(false)
+                .setPositiveButton("Yes", vi -> {
+                    if (workId != null) {
+                        WorkManager.getInstance(getApplicationContext()).cancelWorkById(workId);
                     }
-
-                    @Override
-                    public void onComplete() {
-                        runOnUiThread(() -> {
-                            Toast.makeText(GameFileUpdateActivity.this, "Game files updated successfully!", Toast.LENGTH_SHORT).show();
-                            utilManager.launchMainActivityFreshly(GameFileUpdateActivity.this);
-                        });
-                    }
-
-                    @Override
-                    public void onError(String error) {
-                        runOnUiThread(() -> {
-                            downloadErrorText.setText(error+ " We recommend to restart the app");
-//                            downloadProgressBar.setVisibility(View.GONE);
-//                            downloadStatusText.setVisibility(View.GONE);
-//                            currentFileText.setVisibility(View.GONE);
-//                            downloadSpeedText.setVisibility(View.GONE);
-//                            estimatedTimeText.setVisibility(View.GONE);
-//                            downloadSizeText.setVisibility(View.GONE);
-                            downloadHelper.shutdown();
-                        });
-                    }
+                    utilManager.launchMainActivityFreshly(this);
+                })
+                .setNegativeButton("No", vi -> {
+                    // Dismiss dialog
                 });
-            });
-            return "Completed";
-        }
-
-        @Override
-        protected void onProgressUpdate(DownloadProgressData... values) {
-            if (values.length > 0) {
-                DownloadProgressData progressData = values[0];
-
-                // Update UI with the new progress
-                downloadProgressBar.setProgress(progressData.getProgressPercent());
-                downloadStatusText.setText("Downloading... " + progressData.getProgressPercent() + "%");
-                currentFileText.setText(progressData.getCurrentFile().getName());
-                downloadSpeedText.setText(progressData.getSpeed());
-                estimatedTimeText.setText(progressData.getEstimatedTimeLeft() + " left");
-                downloadSizeText.setText(progressData.getDownloadedSize() + "/" + formatSize(totalSize));
-
-                // Nullify the reference so the object can be garbage collected when no longer used
-                progressData = null;  // Let the garbage collector handle cleanup
-            }
-        }
-
-        @Override
-        protected void onPostExecute(String result) {
-            // Handle task completion, update UI
-        }
+        cancelDialog.show();
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (downloadTask != null && downloadTask.getStatus() == AsyncTask.Status.RUNNING) {
-            downloadTask.cancel(true); // This will stop the download
-        }
-        downloadHelper.shutdown();  // Shutdown the services when the activity is destroyed
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // Clean up observer to prevent memory leaks
+        if (workId != null && workObserver != null) {
+            WorkManager.getInstance(getApplicationContext())
+                    .getWorkInfoByIdLiveData(workId)
+                    .removeObserver(workObserver);
+        }
+        // Ensure dialog is dismissed to prevent leaks
+        if (cancelDialog != null && cancelDialog.isShowing()) {
+            cancelDialog.dismiss();
+            cancelDialog = null;
+        }
+        if (workId != null) {
+            WorkManager.getInstance(getApplicationContext()).cancelWorkById(workId);
+        }
     }
 }

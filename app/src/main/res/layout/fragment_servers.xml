@@ -1,63 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="16dp">
 
-    <!-- Toggle Button Container -->
-    <LinearLayout
-        android:layout_width="wrap_content"
+    <TextView
         android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="16dp"
-        android:background="@drawable/toggle_background"
-        android:orientation="horizontal"
-        android:padding="4dp">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnHosted"
-            style="@style/Widget.MaterialComponents.Button"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:layout_marginEnd="2dp"
-            android:backgroundTint="@color/colorPrimary"
-            android:text="HOSTED"
-            android:textColor="@color/textColorPrimary"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            app:cornerRadius="20dp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnFavorite"
-            style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:layout_marginStart="2dp"
-            android:backgroundTint="@android:color/transparent"
-            android:text="FAVORITE"
-            android:textColor="@color/textColorSecondary"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            app:cornerRadius="20dp" />
-
-    </LinearLayout>
-
-    <!-- Add Server Button (Only visible in FAVORITE mode) -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/addNewServerButton"
-        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:text="ADD SERVER"
+        android:gravity="center"
+        android:textSize="25sp"
+        android:textAllCaps="true"
+        android:id="@+id/textServersTitle"
         android:textColor="@color/textColorPrimary"
-        android:visibility="gone"
-        app:cornerRadius="25dp"
-        app:strokeColor="@color/colorPrimary"
-        app:strokeWidth="2dp" />
+        android:text="Hosted Servers"
+        android:textStyle="bold" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerViewServers"

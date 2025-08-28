@@ -26,7 +26,7 @@ public class SplashScreenActivity extends AppCompatActivity {
             Intent intent = new Intent(SplashScreenActivity.this, MainActivity.class);
             startActivity(intent);
             finish();
-        }, 3000); // 3-second delay
+        }, 2000); // 2-second delay
     }
     
     private String getAppVersion() {

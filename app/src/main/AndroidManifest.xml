@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<manifest 
-    xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Core permissions -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -9,37 +7,41 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-
-    <!-- Audio / Voice -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-
-    <!-- Notifications (Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-
-    <!-- Install / update -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
-
-    <!-- Foreground services -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
-    <!-- OpenGL ES requirement -->
     <uses-feature android:glEsVersion="0x20000" />
-    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
-
-    <!-- Install referrer (Play Store analytics / attribution) -->
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false" /> <!-- Install referrer (Play Store analytics / attribution) -->
     <uses-permission android:name="com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE" />
+
+    <meta-data
+        android:name="android.max_aspect"
+        android:value="2.1" />
+    <meta-data
+        android:name="android.notch_support"
+        android:value="true" />
 
     <application
         android:allowBackup="false"
-        android:icon="@mipmap/ic_launcher" 
-        android:roundIcon="@mipmap/ic_launcher" 
-        android:label="@string/app_name" 
-        android:supportsRtl="true" 
-        android:isGame="true"
         android:appCategory="game"
+        android:icon="@mipmap/ic_launcher"
+        android:isGame="true"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
         android:theme="@style/AppTheme">
+        <receiver android:name=".CancelDownloadReceiver" android:exported="false"/>
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -52,46 +54,42 @@
         </provider>
 
         <activity
-            android:theme="@style/AppThemeGame"
             android:name=".GTASA"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|uiMode"
+            android:exported="false"
             android:launchMode="singleTask"
             android:screenOrientation="landscape"
-            android:exported="false"
-            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|uiMode"
+            android:theme="@style/AppThemeGame"
             android:windowSoftInputMode="adjustResize|stateHidden" />
-        <activity 
-            android:name="SplashScreenActivity" 
-            android:theme="@style/SplashTheme"
-            android:exported="true">
+        <activity
+            android:name=".SplashScreenActivity"
+            android:exported="true"
+            android:theme="@style/SplashTheme">
             <intent-filter>
-                <action 
-                    android:name="android.intent.action.MAIN" />
-                <category 
-                    android:name="android.intent.category.LAUNCHER" />
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity 
+        <activity
             android:name=".MainActivity"
+            android:exported="false"
             android:label="Main Activity"
             android:launchMode="singleTask"
-            android:exported="false"
             android:theme="@style/AppTheme" />
-        <activity 
+        <activity
             android:name=".GameDataSelectionActivity"
+            android:exported="false"
             android:label="Game File Selection"
             android:launchMode="singleTask"
             android:noHistory="true"
-            android:exported="false"
             android:theme="@style/AppTheme" />
-        <activity 
+        <activity
             android:name=".GameFileUpdateActivity"
-            android:label="Game File Update"
-            android:theme="@style/AppTheme"
             android:exported="false"
-            android:screenOrientation="portrait"/>
+            android:label="Game File Update"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppTheme" />
     </application>
-    
-    <meta-data android:name="android.max_aspect" android:value="2.1" />
-    <meta-data android:name="android.notch_support" android:value="true" />
 
 </manifest>

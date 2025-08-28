@@ -210,7 +210,7 @@ class DownloadHelper {
     }
 
     public interface DownloadCallback {
-        void onProgressUpdate(int percentComplete, FileData file, String speed, String estimatedTimeLeft, String downloadedSize);
+        void onProgressUpdate(int percentComplete, FileData file, int filePercent, String speed, String estimatedTimeLeft, String downloadedSize);
         void onComplete();
         void onError(String error);
     }
@@ -305,12 +305,13 @@ class DownloadHelper {
     // Method to download files and update progress using HttpURLConnection
     public void downloadFiles(List<FileData> files, DownloadCallback callback) {
         downloadService.submit(() -> {
-            DownloadProgress downloadProgress = new DownloadProgress(0, getTotalSize(files), System.currentTimeMillis());
+            long totalSize = getTotalSize(files);
+            DownloadProgress downloadProgress = new DownloadProgress(0, totalSize, System.currentTimeMillis());
 
             for (FileData file : files) {
                 File localFile = new File(context.getExternalFilesDir(null), file.getPath());
                 localFile.getParentFile().mkdirs(); // Ensure the directories exist
-                loger.logDebug("downloadFiles: ",file.getName());
+                loger.logDebug("downloadFiles: ", file.getName());
                 HttpURLConnection urlConnection = null;
                 try {
                     if (!isNetworkAvailable()) {
@@ -322,38 +323,51 @@ class DownloadHelper {
                     urlConnection.setRequestMethod("GET");
                     urlConnection.connect();
 
-                    loger.logDebug("Starting download for file: ", file.getName() + ", URL: " + file.getUrl() + ", Status: " + urlConnection.getResponseCode());
-                    
                     if (urlConnection.getResponseCode() == HttpURLConnection.HTTP_OK) {
                         InputStream inputStream = urlConnection.getInputStream();
                         FileOutputStream outputStream = new FileOutputStream(localFile);
 
-                        byte[] buffer = new byte[1024];
+                        byte[] buffer = new byte[8 * 1024];
                         int bytesRead;
-                        int lastReportedPercentage = -1;
+
+                        long fileTotal = file.getSize();
+                        long fileDownloaded = 0;
+                        int lastReportedOverall = -1;
+                        int lastReportedFile = -1;
+
                         while ((bytesRead = inputStream.read(buffer)) != -1) {
                             outputStream.write(buffer, 0, bytesRead);
                             downloadProgress.addDownloadProgress(bytesRead);
+                            fileDownloaded += bytesRead;
 
-                            // Calculate percent complete
+                            // overall percent
                             int percentComplete = downloadProgress.getCompletedPercentage();
 
-                            // Calculate elapsed time and speed
+                            // file percent
+                            int filePercent = (fileTotal > 0) ? (int) ((fileDownloaded * 100) / fileTotal) : 0;
+
+                            // elapsed time and speed
                             long elapsedTime = downloadProgress.getElapsedTime();
                             double speed = downloadProgress.getDownloadSpeed(elapsedTime); // KB/s
 
-                            // Estimate time remaining
+                            // estimate
                             long remainingSize = downloadProgress.getRemainingSize();
                             long estimatedTimeLeft = downloadProgress.getEstimatedTimeLeft(remainingSize, speed); // seconds
 
-                            // Update UI with progress, speed, and time left
-                            if (percentComplete != lastReportedPercentage) { 
-                                lastReportedPercentage = percentComplete; // Update last reported percentage
+                            // formatting
+                            String finalSpeed = formatSpeed(speed);
+                            String downloadedSizeFormatted = formatSize(downloadProgress.downloadedSize);
+                            String finalEstimatedTimeLeft = formatTime(estimatedTimeLeft);
 
-                                String finalSpeed = formatSpeed(speed);
-                                String downloadedSizeFormatted = formatSize(downloadProgress.downloadedSize);
-                                String finalEstimatedTimeLeft = formatTime(estimatedTimeLeft);
-                                new Handler(Looper.getMainLooper()).post(() -> callback.onProgressUpdate(percentComplete, file, finalSpeed, finalEstimatedTimeLeft, downloadedSizeFormatted));
+                            // reduce broadcast spam by only updating when changed
+                            if (percentComplete != lastReportedOverall || filePercent != lastReportedFile) {
+                                lastReportedOverall = percentComplete;
+                                lastReportedFile = filePercent;
+                                String speedF = finalSpeed;
+                                String downloadedF = downloadedSizeFormatted;
+                                String eta = finalEstimatedTimeLeft;
+                                FileData currentFileCopy = file;
+                                new Handler(Looper.getMainLooper()).post(() -> callback.onProgressUpdate(percentComplete, currentFileCopy, filePercent, speedF, eta, downloadedF));
                             }
                         }
 
@@ -362,7 +376,6 @@ class DownloadHelper {
                         throw new IOException("Server error. HTTP response code: " + urlConnection.getResponseCode());
                     }
                 } catch (IOException e) {
-                    // Handle network issues, server issues, or file issues
                     e.printStackTrace();
                     String errorMessage = "Download failed: " + e.getMessage();
                     new Handler(Looper.getMainLooper()).post(() -> callback.onError(errorMessage));
@@ -374,9 +387,7 @@ class DownloadHelper {
                     shutdown();
                 } finally {
                     try {
-                        if (urlConnection != null) {
-                            urlConnection.disconnect();
-                        }
+                        if (urlConnection != null) urlConnection.disconnect();
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
