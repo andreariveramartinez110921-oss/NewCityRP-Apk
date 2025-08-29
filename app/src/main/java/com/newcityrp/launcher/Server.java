@@ -1,5 +1,7 @@
 package com.newcityrp.launcher;
 
+import java.util.Objects;
+
 public class Server {
     private String name;
     private String ip;
@@ -7,6 +9,8 @@ public class Server {
     private boolean hasPassword;
     private int onlinePlayers;
     private int maxPlayers;
+    private String logoUrl;
+    private int ping;
 
     public Server(String name, String ip, int port, boolean hasPassword, int onlinePlayers, int maxPlayers) {
         this.name = name;
@@ -30,4 +34,22 @@ public class Server {
     public void setHasPassword(boolean password) {this.hasPassword = password;}
     public void setOnlinePlayers(int onlineplayer) {this.onlinePlayers = onlineplayer;}
     public void setMaxPlayers(int maxplayer) {this.maxPlayers = maxplayer;}
+
+    public String getLogoUrl() { return logoUrl; }
+    public void setLogoUrl(String logoUrl) { this.logoUrl = logoUrl; }
+    public int getPing() { return ping; }
+    public void setPing(int ping) { this.ping = ping; }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Server server = (Server) o;
+        return getPort() == server.getPort() && getIp().equals(server.getIp());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getIp(), getPort());
+    }
 }

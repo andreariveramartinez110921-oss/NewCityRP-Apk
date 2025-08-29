@@ -10,49 +10,166 @@
     app:cardCornerRadius="16dp"
     app:cardElevation="0dp"
     app:strokeWidth="1dp"
-    app:cardBackgroundColor="#5B333333"
-    app:strokeColor="#542E2E2E">
+    app:cardBackgroundColor="#E8222222"
+    app:strokeColor="#2E2E2E">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
         android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:padding="12dp">
 
-        <!-- Keep this EXACT id so your fragment can keep controlling the image -->
-        <ImageView
-            android:id="@+id/imgLockStatus"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+        <!-- Server Logo -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="60dp"
+            android:layout_height="60dp"
             android:layout_marginEnd="12dp"
-            android:contentDescription="@string/app_name"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_lock_red" />
+            app:cardCornerRadius="8dp"
+            app:cardElevation="2dp">
 
+            <ImageView
+                android:id="@+id/imgServerLogo"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#E8222222"
+                android:contentDescription="Server Logo"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_servers_black" />
+        </androidx.cardview.widget.CardView>
+
+        <!-- Server Info Section -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/tvServerName"
-                android:layout_width="wrap_content"
+            <!-- Server Name and Status Row -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Server Name"
-                android:textColor="@color/textColorPrimary"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
+                <TextView
+                    android:id="@+id/tvServerName"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:text="Server Name"
+                    android:textColor="@color/textColorPrimary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <!-- Favorite Heart Icon -->
+                <ImageView
+                    android:id="@+id/imgFavoriteHeart"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginStart="8dp"
+                    android:src="@drawable/ic_heart_white"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- Player Count and Server Info -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <!-- Lock Status Icon -->
+                <ImageView
+                    android:id="@+id/imgLockStatus"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_marginEnd="6dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_lock_red" />
+
+                <!-- Player Count -->
+                <TextView
+                    android:id="@+id/tvPlayerCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="12dp"
+                    android:text="750 / 1000"
+                    android:textColor="@color/gray_light"
+                    android:textSize="13sp" />
+
+                <!-- Lock Status Icon -->
+                <ImageView
+                    android:id="@+id/imgPingStatus"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginEnd="6dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_ping_red" />
+
+                <!-- Ping Display -->
+                <TextView
+                    android:id="@+id/tvPing"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:text="35 ms"
+                    android:textColor="@color/gray_light"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <!-- Server IP (Optional - can be hidden) -->
             <TextView
                 android:id="@+id/tvServerInfo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="127.0.0.1:7777 • 50/100 players"
-                android:textColor="@color/gray_light"
-                android:textSize="14sp" />
+                android:layout_marginTop="2dp"
+                android:text="127.0.0.1:7777"
+                android:textColor="#666666"
+                android:textSize="12sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Right Side Status and Actions -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <!-- Online Status Indicator -->
+            <TextView
+                android:id="@+id/tvOnlineStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:background="@drawable/status_online_bg"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="3dp"
+                android:text="Online"
+                android:textColor="#4CAF50"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <!-- Join Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnJoinServer"
+                android:layout_width="60dp"
+                android:layout_height="32dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:paddingHorizontal="0dp"
+                android:paddingVertical="0dp"
+                android:text="Join"
+                android:textColor="@android:color/white"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                app:backgroundTint="#FF6B6B"
+                app:cornerRadius="6dp" />
         </LinearLayout>
 
     </LinearLayout>
