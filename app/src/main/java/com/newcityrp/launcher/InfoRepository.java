@@ -3,19 +3,19 @@ package com.newcityrp.launcher;
 import android.content.Context;
 import org.json.JSONObject;
 import org.json.JSONException;
-import java.io.IOException;
 
 public class InfoRepository {
     private static final long CACHE_EXPIRY_TIME = 3600 * 1000; // 1 hour in milliseconds
 
-    private CacheManager cacheManager;
-    private HttpClient httpClient;
+    private final CacheManager cacheManager;
+    private final HttpClient httpClient;
     private LogManager logManager;
-    private Context context;
+    private final Context context;
 
     public InfoRepository(Context context) {
         this.cacheManager = new CacheManager(context);
         this.httpClient = new HttpClient(context);
+        this.context = context;
     }
 
     public interface DataCallback {

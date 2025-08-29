@@ -6,6 +6,7 @@ import android.content.pm.PackageInfo;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Toast;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -21,27 +22,23 @@ import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
 
-    private ActivityResultLauncher<String[]> permissionLauncher;
     private ViewPager2 viewPager;
     private BottomNavigationView bottomNavigationView;
-
-    private AlertManager alertManager;
     private LogManager logManager;
     private PermissionHelper permissionHelper;
     private UtilManager utilManager;
 
     private static final String PREFS_NAME = "AppPrefs";
     private static final String KEY_NOTIFICATION_SHOWN = "notification_shown";
-    private static final String GAME_FILES_DIR = "files";
     private static final String KEY_GPU_INFO = "gpu_info";
     
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        permissionLauncher = registerForActivityResult(
-            new ActivityResultContracts.RequestMultiplePermissions(),
-            this::onPermissionsResult
+        ActivityResultLauncher<String[]> permissionLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestMultiplePermissions(),
+                this::onPermissionsResult
         );
 
         logManager = new LogManager(this);
@@ -163,7 +160,7 @@ public class MainActivity extends AppCompatActivity {
             PackageInfo packageInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
             return packageInfo.versionName; // Fetch the version name
         } catch (PackageManager.NameNotFoundException e) {
-            e.printStackTrace();
+            Log.e("MainActivity", "Error getting app version", e);
             return "Unknown"; // Return a default value in case of an error
         }
     }

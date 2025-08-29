@@ -17,8 +17,8 @@ public class CacheManager {
     public final String SERVER_LIST_KEY = "server_list.json";
     public final String SERVER_VERSION_KEY = "version.json";
 
-    private Context context;
-    private LogManager logManager;
+    private final Context context;
+    private final LogManager logManager;
 
     public CacheManager(Context context) {
         this.context = context;

@@ -20,20 +20,16 @@ import android.view.animation.AnimationUtils;
 import android.widget.Button;
 import android.view.ViewGroup;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import org.json.JSONException;
 import org.json.JSONObject;
 import android.content.Intent;
-
-import java.util.Objects;
 
 public class HomeFragment extends Fragment {
 
     private HttpClient httpClient;
     private LogManager logManager;
     private AlertManager alertManager;
-    private DownloadHelper downloadHelper;
     private SharedPreferences preferences;
     private TextView statusTextView;
     private TextView statusTextDescView;
@@ -41,14 +37,12 @@ public class HomeFragment extends Fragment {
     private GradientDrawable statustextbackground;
     private GradientDrawable clientStatusBadgeBg;
     private TextView serverVersionTextView;
-    private TextView clientVersionTextView;
     private TextView clientStatusBadge;
-    private InfoRepository infoRepository;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        infoRepository = new InfoRepository(requireContext());
+        InfoRepository infoRepository = new InfoRepository(requireContext());
 
         View view = inflater.inflate(R.layout.fragment_home, container, false);
         statusTextView = view.findViewById(R.id.statusTextView);
@@ -63,7 +57,7 @@ public class HomeFragment extends Fragment {
         httpClient = new HttpClient(requireContext());
         logManager = new LogManager(requireContext());
         alertManager = new AlertManager(requireActivity());
-        downloadHelper = new DownloadHelper(requireContext());
+        DownloadHelper downloadHelper = new DownloadHelper(requireContext());
         preferences = requireActivity().getSharedPreferences("GameUpdatePrefs", Context.MODE_PRIVATE);
 
         // Force gameType to 'lite' so the app always uses lite data without selection
@@ -151,7 +145,7 @@ public class HomeFragment extends Fragment {
         addOnClickToText(NCRPDevBOSSInstaLink, "https://www.instagram.com/ns_craze_boy/");
 
         serverVersionTextView = view.findViewById(R.id.serverVersionTextView);
-        clientVersionTextView = view.findViewById(R.id.clientVersionTextView);
+        TextView clientVersionTextView = view.findViewById(R.id.clientVersionTextView);
         clientStatusBadge = view.findViewById(R.id.clientStatusBadge);
         clientStatusBadgeBg = (GradientDrawable) clientStatusBadge.getBackground();
 
