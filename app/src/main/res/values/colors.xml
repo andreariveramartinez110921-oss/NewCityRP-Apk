@@ -28,4 +28,13 @@
     <color name="default_blue_light">#ff33b5e5</color>
 
     <color name="gray_light">#B0B0B0</color>
+
+    <color name="statusSuccess">#4CAF50</color> <!-- Green -->
+    <color name="statusWarning">#FFC107</color> <!-- Amber -->
+    <color name="statusError">#F44336</color>   <!-- Red -->
+
+    <!-- Text colors depending on background -->
+    <color name="statusOnSuccess">#FFFFFF</color>
+    <color name="statusOnWarning">#000000</color>
+    <color name="statusOnError">#FFFFFF</color>
 </resources>

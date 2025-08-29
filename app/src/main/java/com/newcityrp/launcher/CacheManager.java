@@ -15,6 +15,7 @@ public class CacheManager {
     private static final String TIMESTAMP_SUFFIX = "_timestamp";
     public final String SERVER_INFO_KEY = "server_info.json";
     public final String SERVER_LIST_KEY = "server_list.json";
+    public final String SERVER_VERSION_KEY = "version.json";
 
     private Context context;
     private LogManager logManager;

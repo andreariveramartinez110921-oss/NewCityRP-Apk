@@ -49,4 +49,31 @@ public class InfoRepository {
             });
         }
     }
+
+    public void fetchVersionInfo(DataCallback callback) {
+        logManager = new LogManager(context);
+        String cachedData = cacheManager.getCache(cacheManager.SERVER_VERSION_KEY, CACHE_EXPIRY_TIME);
+        if (cachedData != null) {
+            try {
+                JSONObject cacheObject = new JSONObject(cachedData);
+                callback.onSuccess(cacheObject);
+            } catch (JSONException e) {
+                logManager.logError("[fetchVersionInfo]Error: ",e.toString());
+                callback.onFailure(e.getMessage());
+            }
+        } else {
+            httpClient.fetchData("version.json", new HttpClient.DataCallback() {
+                @Override
+                public void onSuccess(JSONObject data) {
+                    cacheManager.saveCache(cacheManager.SERVER_VERSION_KEY, data.toString());
+                    callback.onSuccess(data);
+                }
+
+                @Override
+                public void onFailure(String error) {
+                    callback.onFailure(error);
+                }
+            });
+        }
+    }
 }

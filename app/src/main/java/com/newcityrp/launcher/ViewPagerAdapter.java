@@ -17,14 +17,12 @@ public class ViewPagerAdapter extends FragmentStateAdapter {
     public Fragment createFragment(int position) {
         switch (position) {
             case 0:
-                return new InfoFragment();
+                return new HomeFragment();
             case 1:
                 return new FavoriteFragment();
             case 2:
-                return new HomeFragment();
-            case 3:
                 return new ServersFragment();
-            case 4:
+            case 3:
                 return new SettingsFragment();
             default:
                 return new HomeFragment();
@@ -33,6 +31,6 @@ public class ViewPagerAdapter extends FragmentStateAdapter {
 
     @Override
     public int getItemCount() {
-        return 5; // Number of tabs
+        return 4; // Number of tabs
     }
 }
