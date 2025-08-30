@@ -308,11 +308,11 @@ public class ServersFragment extends Fragment {
             if (logoUrl != null && !logoUrl.isEmpty()) {
                 Picasso.get()
                         .load(logoUrl)
-                        .placeholder(R.drawable.ic_servers_black)
-                        .error(R.drawable.ic_servers_black)
+                        .placeholder(R.drawable.samp)
+                        .error(R.drawable.samp)
                         .into(imageView);
             } else {
-                imageView.setImageResource(R.drawable.ic_servers_black);
+                imageView.setImageResource(R.drawable.samp);
             }
         }
 

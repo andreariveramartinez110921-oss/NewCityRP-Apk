@@ -6,6 +6,8 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@drawable/serversbg"
+    android:backgroundTint="#E8202020"
+    android:backgroundTintMode="src_atop"
     android:padding="16dp">
 
     <!-- Header with Add Custom Server Button -->
@@ -40,7 +42,7 @@
             app:backgroundTint="#FF6B6B"
             app:cornerRadius="20dp"
             android:minWidth="40dp"
-            android:paddingHorizontal="16dp" />
+            android:paddingHorizontal="20dp" />
     </LinearLayout>
 
     <!-- Server List Content -->
