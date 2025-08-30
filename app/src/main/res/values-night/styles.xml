@@ -7,7 +7,7 @@
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
         <item name="android:textColorPrimary">@color/textColorPrimary</item>
-        <item name="android:statusBarColor">@color/themeColor</item>
+        <item name="android:statusBarColor">@color/progress_gray_dark</item>
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
     </style>
@@ -18,7 +18,7 @@
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
-        <item name="android:statusBarColor">@color/gradientEndColor</item>
+        <item name="android:statusBarColor">#D16B1515</item>
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
     </style>
