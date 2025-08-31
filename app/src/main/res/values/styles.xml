@@ -26,18 +26,6 @@
         <item name="windowNoTitle">true</item>
     </style>
 
-    <style
-            name="OutlinedCurvedButton"
-            parent="Widget.MaterialComponents.Button.OutlinedButton">
-        <item name="strokeWidth">2dp</item>
-        <item name="strokeColor">@color/themeColor</item>
-        <item name="cornerRadius">16dp</item>
-        <item name="android:padding">10dp</item>
-        <item name="android:paddingStart">20dp</item>
-        <item name="android:paddingEnd">20dp</item>
-        <item name="android:textColor">@color/colorPrimary</item>
-    </style>
-
     <style name="CustomAlertDialog" parent="Theme.AppCompat.Dialog.Alert">
         <!-- Background color for the dialog -->
         <item name="android:background">@color/backgroundColor</item>
@@ -51,7 +39,7 @@
         <item name="android:textColorSecondary">@color/textColorSecondary</item>
        
         <!-- Button colors and styles -->
-        <item name="android:buttonStyle">@style/OutlinedCurvedButton</item>
+        <item name="android:buttonStyle">@style/Widget.MaterialComponents.Button</item>
     </style>
 
     <style name="AppThemeGame" parent="@style/Theme.AppCompat.Light">

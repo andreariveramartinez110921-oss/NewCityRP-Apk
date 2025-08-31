@@ -1,29 +1,87 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-     xmlns:android="http://schemas.android.com/apk/res/android"
-     android:layout_height="wrap_content"
-     android:layout_width="match_parent"
-     android:gravity="center_vertical"
-     android:background="@color/colorPrimary"
-     android:elevation="4dp"
-     android:padding="16dp"
-     android:orientation="horizontal"
-     android:id="@+id/alert_view">
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="12dp"
+    android:id="@+id/alert_card"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="8dp"
+    app:cardBackgroundColor="#E6FFFFFF">
 
-    <ImageView
-         android:layout_height="24dp"
-         android:layout_width="24dp"
-         android:layout_marginEnd="8dp"
-         android:tint="@color/textColorPrimary"
-         android:id="@+id/alert_icon" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="16dp"
+        android:id="@+id/alert_container">
 
-    <TextView
-         android:layout_height="wrap_content"
-         android:layout_width="0dp"
-         android:textSize="16sp"
-         android:textColor="@color/textColorPrimary"
-         android:layout_weight="1"
-         android:id="@+id/alert_text"
-         android:text="Alert message" />
+        <!-- Alert Icon with animated background -->
+        <FrameLayout
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="12dp">
 
-</LinearLayout>
+            <androidx.cardview.widget.CardView
+                android:id="@+id/icon_background"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="#FF6B6B">
+
+                <ImageView
+                    android:id="@+id/alert_icon"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_info"
+                    app:tint="@android:color/white" />
+            </androidx.cardview.widget.CardView>
+        </FrameLayout>
+
+        <!-- Alert Content -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/alert_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Alert message"
+                android:textSize="15sp"
+                android:textColor="#2C2C2C"
+                android:textStyle="bold"
+                android:maxLines="3"
+                android:ellipsize="end" />
+
+            <!-- Progress bar for auto-dismiss timing -->
+            <View
+                android:id="@+id/progress_indicator"
+                android:layout_width="0dp"
+                android:layout_height="3dp"
+                android:layout_marginTop="8dp"
+                android:background="#FF6B6B"
+                android:alpha="0.7" />
+        </LinearLayout>
+
+        <!-- Dismiss Button -->
+        <ImageView
+            android:id="@+id/dismiss_button"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginStart="8dp"
+            android:src="@drawable/ic_close"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:padding="4dp"
+            android:alpha="0.6"
+            app:tint="#666666" />
+
+    </LinearLayout>
+
+</androidx.cardview.widget.CardView>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout
-     xmlns:android="http://schemas.android.com/apk/res/android"
-     android:layout_height="match_parent"
-     android:layout_width="match_parent">
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_height="match_parent"
+    android:layout_width="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <ImageView
          android:layout_height="match_parent"
@@ -35,10 +35,12 @@
              android:layout_width="match_parent"
              android:layout_marginBottom="30dp"
              android:padding="8dp"
-             android:textSize="20sp"
              android:paddingBottom="15dp"
-             android:textColor="@color/textColorPrimary"
-             style="@style/OutlinedCurvedButton"
+             android:textColor="#FFFFFF"
+             android:textSize="16sp"
+             app:backgroundTint="#FF6B6B"
+             app:cornerRadius="12dp"
+             style="@style/Widget.MaterialComponents.Button"
              android:paddingTop="15dp"
              android:id="@+id/dataSelectionLiteButton"
              android:text="Lite (900 MB)" />
@@ -47,10 +49,12 @@
              android:layout_height="wrap_content"
              android:layout_width="match_parent"
              android:padding="8dp"
-             android:textSize="20sp"
              android:paddingBottom="15dp"
-             android:textColor="@color/textColorPrimary"
-             style="@style/OutlinedCurvedButton"
+             android:textColor="#FFFFFF"
+             android:textSize="16sp"
+             app:backgroundTint="#FF6B6B"
+             app:cornerRadius="12dp"
+             style="@style/Widget.MaterialComponents.Button"
              android:paddingTop="15dp"
              android:id="@+id/dataSelectionFullButton"
              android:text="Full (2.3 GB)" />

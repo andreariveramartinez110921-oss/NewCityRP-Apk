@@ -44,10 +44,13 @@
         android:layout_height="wrap_content"
         android:text="Add Server"
         android:textSize="20sp"
-         android:textColor="@color/textColorPrimary"
-         style="@style/OutlinedCurvedButton"
+        android:textColor="@color/textColorPrimary"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginStart="12dp"
+        app:backgroundTint="#FF6B6B"
+        app:cornerRadius="12dp"
+        style="@style/Widget.MaterialComponents.Button"
         android:layout_margin="16dp" />
 </androidx.constraintlayout.widget.ConstraintLayout>

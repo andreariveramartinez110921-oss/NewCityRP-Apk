@@ -153,7 +153,7 @@ public class SettingsFragment extends Fragment {
     }
 
     private void setupExportLogs(View view) {
-        CardView layoutExportLogs = view.findViewById(R.id.layoutExportLogs);
+        MaterialCardView layoutExportLogs = view.findViewById(R.id.layoutExportLogs);
         layoutExportLogs.setVisibility(isDebugEnabled ? View.VISIBLE : View.GONE);
 
         MaterialButton exportButton = view.findViewById(R.id.buttonExportLogs);
@@ -237,7 +237,7 @@ public class SettingsFragment extends Fragment {
     }
 
     private void animateDeleteProcess() {
-        CardView dataCard = getView().findViewById(R.id.cardDataManagement);
+        MaterialCardView dataCard = getView().findViewById(R.id.cardDataManagement);
         MaterialButton deleteButton = getView().findViewById(R.id.buttonDeleteFiles);
 
         // Show loading state
@@ -278,7 +278,7 @@ public class SettingsFragment extends Fragment {
             showAnimatedToast("Game cache cleared successfully.");
 
             // Animate success state
-            CardView dataCard = getView().findViewById(R.id.cardDataManagement);
+            MaterialCardView dataCard = getView().findViewById(R.id.cardDataManagement);
             if (dataCard != null) {
                 // Flash green briefly
                 ValueAnimator successAnimator = ValueAnimator.ofArgb(0xFF404040, 0xFF4CAF50, 0xFF404040);
