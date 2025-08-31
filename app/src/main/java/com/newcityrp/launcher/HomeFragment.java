@@ -38,6 +38,7 @@ public class HomeFragment extends Fragment {
     private GradientDrawable clientStatusBadgeBg;
     private TextView serverVersionTextView;
     private TextView clientStatusBadge;
+    private AppUpdateManager appUpdateManager;
 
     @Nullable
     @Override
@@ -57,6 +58,7 @@ public class HomeFragment extends Fragment {
         httpClient = new HttpClient(requireContext());
         logManager = new LogManager(requireContext());
         alertManager = new AlertManager(requireActivity());
+        appUpdateManager = new AppUpdateManager(requireActivity());
         DownloadHelper downloadHelper = new DownloadHelper(requireContext());
         preferences = requireActivity().getSharedPreferences("GameUpdatePrefs", Context.MODE_PRIVATE);
 
@@ -175,6 +177,8 @@ public class HomeFragment extends Fragment {
                                 clientStatusBadge.setText("Outdated");
                                 clientStatusBadge.setTextColor(Color.YELLOW);
                                 clientStatusBadgeBg.setStroke(2, Color.YELLOW);
+
+                                appUpdateManager.checkForUpdates(data);
                             }else{
                                 clientStatusBadge.setText("Latest");
                                 clientStatusBadge.setTextColor(Color.GREEN);
