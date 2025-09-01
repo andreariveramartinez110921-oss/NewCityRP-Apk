@@ -1,6 +1,5 @@
 package com.newcityrp.launcher;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.WindowManager;
 import android.widget.Button;
@@ -28,7 +27,6 @@ public class GameFileUpdateActivity extends AppCompatActivity {
     private UtilManager utilManager;
 
     private TextView downloadStatusText;
-    private TextView downloadErrorText;
     private TextView currentFileText;
     private TextView totalFileSizeText;
     private TextView currentFilePercent;
@@ -49,7 +47,6 @@ public class GameFileUpdateActivity extends AppCompatActivity {
 
         // Initialize views
         downloadStatusText = findViewById(R.id.downloadStatusText);
-        downloadErrorText = findViewById(R.id.downloadErrorText);
         currentFileText = findViewById(R.id.currentFileText);
         totalFileSizeText = findViewById(R.id.totalFileSizeText);
         currentFilePercent = findViewById(R.id.currentFilePercent);
@@ -80,26 +77,24 @@ public class GameFileUpdateActivity extends AppCompatActivity {
 
             // Handle progress updates
             Data progress = workInfo.getProgress();
-            if (progress != null) {
-                int overall = progress.getInt(DownloadWorker.PROGRESS_OVERALL, -1);
-                int filePercent = progress.getInt(DownloadWorker.PROGRESS_FILE, -1);
-                String fileName = progress.getString(DownloadWorker.PROGRESS_FILE_NAME);
-                String downloaded = progress.getString(DownloadWorker.PROGRESS_DOWNLOADED);
-                String totalFileSize = progress.getString(DownloadWorker.PROGRESS_TOTAL_SIZE);
-                String speed = progress.getString(DownloadWorker.PROGRESS_SPEED);
-                String eta = progress.getString(DownloadWorker.PROGRESS_ETA);
+            int overall = progress.getInt(DownloadWorker.PROGRESS_OVERALL, -1);
+            int filePercent = progress.getInt(DownloadWorker.PROGRESS_FILE, -1);
+            String fileName = progress.getString(DownloadWorker.PROGRESS_FILE_NAME);
+            String downloaded = progress.getString(DownloadWorker.PROGRESS_DOWNLOADED);
+            String totalFileSize = progress.getString(DownloadWorker.PROGRESS_TOTAL_SIZE);
+            String speed = progress.getString(DownloadWorker.PROGRESS_SPEED);
+            String eta = progress.getString(DownloadWorker.PROGRESS_ETA);
 
-                if (overall >= 0) {
-                    downloadProgressBar.setProgress(overall);
-                    currentFileProgressBar.setProgress(filePercent);
-                    downloadStatusText.setText("Downloading... " + overall + "%");
-                    currentFilePercent.setText(filePercent + "%");
-                    if (fileName != null) currentFileText.setText(fileName);
-                    if (downloaded != null) downloadSizeText.setText(downloaded);
-                    if (totalFileSize != null) totalFileSizeText.setText(totalFileSize);
-                    if (speed != null) downloadSpeedText.setText(speed);
-                    if (eta != null) estimatedTimeText.setText(eta + " left");
-                }
+            if (overall >= 0) {
+                downloadProgressBar.setProgress(overall);
+                currentFileProgressBar.setProgress(filePercent);
+                downloadStatusText.setText("Downloading... " + overall + "%");
+                currentFilePercent.setText(filePercent + "%");
+                if (fileName != null) currentFileText.setText(fileName);
+                if (downloaded != null) downloadSizeText.setText(downloaded);
+                if (totalFileSize != null) totalFileSizeText.setText(totalFileSize);
+                if (speed != null) downloadSpeedText.setText(speed);
+                if (eta != null) estimatedTimeText.setText(eta + " left");
             }
 
             // Handle work state
@@ -206,8 +201,9 @@ public class GameFileUpdateActivity extends AppCompatActivity {
             cancelDialog.dismiss();
             cancelDialog = null;
         }
-        if (workId != null) {
-            WorkManager.getInstance(getApplicationContext()).cancelWorkById(workId);
-        }
+//        if (workId != null) {
+//            WorkManager.getInstance(getApplicationContext()).cancelWorkById(workId);
+//        }
+        logManager.logDebug("onDestroy invoked in GameFileUpdateActivity");
     }
 }

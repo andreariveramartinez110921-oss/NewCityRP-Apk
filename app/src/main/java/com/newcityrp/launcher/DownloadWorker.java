@@ -32,7 +32,6 @@ import java.util.concurrent.atomic.AtomicReference;
  *  - eta (String)
  */
 public class DownloadWorker extends Worker {
-    private static final String TAG = "DownloadWorker";
     public static final String PROGRESS_OVERALL = "overall_percent";
     public static final String PROGRESS_FILE = "file_percent";
     public static final String PROGRESS_FILE_NAME = "file_name";
@@ -68,7 +67,22 @@ public class DownloadWorker extends Worker {
                 refFiles.set(missingFiles);
                 latch.countDown();
             });
-            latch.await();
+            final long WAIT_SECONDS = 30; // adjust as needed
+            boolean got = false;
+            try {
+                got = latch.await(WAIT_SECONDS, java.util.concurrent.TimeUnit.SECONDS);
+            } catch (InterruptedException ie) {
+                logManager.logError("Interrupted while waiting for missing files: " + ie.getMessage());
+            }
+
+            if (!got) {
+                // timed out waiting for getMissingFilesAndSizes -> fail gracefully
+                logManager.logError("Timeout waiting for missing files metadata");
+                // update notification/progress to indicate error before failing
+                Data failData = new Data.Builder().putInt(PROGRESS_OVERALL, 0).putString(PROGRESS_FILE_NAME, "Timeout fetching file list").build();
+                setProgressAsync(failData);
+                return Result.failure();
+            }
 
             List<DownloadHelper.FileData> files = refFiles.get();
             if (files == null || files.isEmpty()) {
@@ -185,7 +199,7 @@ public class DownloadWorker extends Worker {
             return Result.success();
 
         } catch (Throwable t) {
-            logManager.logError("DownloadWorker top error: " + t.toString());
+            logManager.logError("DownloadWorker top error: " + t.getMessage());
             return Result.failure();
         }
     }

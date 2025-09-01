@@ -25,21 +25,20 @@ import java.util.List;
 class DownloadHelper {
 
     private final Context context;
-    private HttpClient httpClient;
-    private LogManager loger;
-    private SharedPreferences preferences, apppref;
-    private ExecutorService executorService;
-    private ExecutorService downloadService;
+    private final LogManager loger;
+    private final SharedPreferences preferences, apppref;
+    private final ExecutorService executorService;
+    private final ExecutorService downloadService;
 
     private static final String KEY_GPU_INFO = "gpu_info";
     private static final String PREFS_NAME = "AppPrefs";
 
-    public class FileData {
-        private String name;
-        private long size;
-        private String path;
-        private String url;
-        private String gpu;
+    public static class FileData {
+        private final String name;
+        private final long size;
+        private final String path;
+        private final String url;
+        private final String gpu;
 
         public FileData(String name, long size, String path, String url, String gpu) {
             this.name = name;
@@ -71,7 +70,7 @@ class DownloadHelper {
         }
     }
 
-    private class DownloadProgress {
+    private static class DownloadProgress {
         long downloadedSize;
         long totalSize;
         long startTime;
@@ -109,7 +108,6 @@ class DownloadHelper {
 
     public DownloadHelper(Context context) {
         this.context = context;
-        this.httpClient = new HttpClient(context);
         this.loger = new LogManager(context);
         preferences = context.getSharedPreferences("GameUpdatePrefs", Context.MODE_PRIVATE);
         apppref = context.getSharedPreferences("AppSettings", Context.MODE_PRIVATE);
@@ -119,67 +117,63 @@ class DownloadHelper {
 
     public void checkFilesFromServerWithLocalFiles(final String dataUrl, final FileCheckCallback<Boolean> callback) {
         // Run network tasks in a background thread
-        executorService.execute(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    // Fetch the list of files from the server (full or lite list)
-                    URL url = new URL(dataUrl); // Use the appropriate URL based on user selection (full or lite)
-                    HttpURLConnection urlConnection = (HttpURLConnection) url.openConnection();
-                    urlConnection.setRequestMethod("GET");
-                    urlConnection.setConnectTimeout(15000);
-                    urlConnection.setReadTimeout(15000);
-                    urlConnection.connect();
+        executorService.execute(() -> {
+            try {
+                // Fetch the list of files from the server (full or lite list)
+                URL url = new URL(dataUrl); // Use the appropriate URL based on user selection (full or lite)
+                HttpURLConnection urlConnection = (HttpURLConnection) url.openConnection();
+                urlConnection.setRequestMethod("GET");
+                urlConnection.setConnectTimeout(15000);
+                urlConnection.setReadTimeout(15000);
+                urlConnection.connect();
 
-                    if (urlConnection.getResponseCode() == HttpURLConnection.HTTP_OK) {
-                        // Read the response from the server
-                        InputStream inputStream = urlConnection.getInputStream();
-                        String response = convertStreamToString(inputStream);
+                if (urlConnection.getResponseCode() == HttpURLConnection.HTTP_OK) {
+                    // Read the response from the server
+                    InputStream inputStream = urlConnection.getInputStream();
+                    String response = convertStreamToString(inputStream);
 
-                        // Parse the JSON response
-                        JSONObject jsonResponse = new JSONObject(response);
-                        JSONArray filesArray = jsonResponse.getJSONArray("files");
+                    // Parse the JSON response
+                    JSONObject jsonResponse = new JSONObject(response);
+                    JSONArray filesArray = jsonResponse.getJSONArray("files");
 
-                        // Check each file
-                        for (int i = 0; i < filesArray.length(); i++) {
-                            JSONObject fileObject = filesArray.getJSONObject(i);
-                            String fileName = fileObject.getString("name");
-                            String filePath = fileObject.getString("path");
-                            String fileUrl = fileObject.getString("url");
+                    // Check each file
+                    for (int i = 0; i < filesArray.length(); i++) {
+                        JSONObject fileObject = filesArray.getJSONObject(i);
+                        String fileName = fileObject.getString("name");
+                        String filePath = fileObject.getString("path");
 
-                            // Check if the file exists locally
-                            File localFile = new File(context.getExternalFilesDir(null), filePath); // Use appropriate folder for your app
-                            String gpu = fileObject.getString("gpu");
-                            if (!localFile.exists()) {
-                                if (gpu.equals("all") || isGpuSupported(gpu)) {
-                                    loger.logDebug("checkFilesFromServerWithLocalFiles: file didnt exist: ",fileName);
-                                    callback.onResult(false); // File is missing, return false
-                                    return;
-                                }
-                            }
-
-                            // Check if the local file's size matches the server file size
-                            long localFileSize = localFile.length();
-                            long serverFileSize = Long.parseLong(fileObject.getString("size"));
-                            if (localFileSize != serverFileSize) {
-                                if (gpu.equals("all") || isGpuSupported(gpu)){
-                                    loger.logDebug("checkFilesFromServerWithLocalFiles: file size didnt match: ",fileName);
-                                    callback.onResult(false); // File size mismatch, return false
-                                    return;
-                                }
+                        // Check if the file exists locally
+                        File localFile = new File(context.getExternalFilesDir(null), filePath); // Use appropriate folder for your app
+                        String gpu = fileObject.getString("gpu");
+                        if (!localFile.exists()) {
+                            if (gpu.equals("all") || isGpuSupported(gpu)) {
+                                loger.logDebug("checkFilesFromServerWithLocalFiles: file didnt exist: ",fileName);
+                                callback.onResult(false); // File is missing, return false
+                                return;
                             }
                         }
 
-                        // All files are valid
-                        callback.onResult(true);
-                    } else {
-                        loger.logDebug("checkFilesFromServerWithLocalFiles: Network error: ", urlConnection.getResponseCode());
-                        callback.onResult(false);
+                        // Check if the local file's size matches the server file size
+                        long localFileSize = localFile.length();
+                        long serverFileSize = Long.parseLong(fileObject.getString("size"));
+                        if (localFileSize != serverFileSize) {
+                            if (gpu.equals("all") || isGpuSupported(gpu)){
+                                loger.logDebug("checkFilesFromServerWithLocalFiles: file size didnt match: ",fileName);
+                                callback.onResult(false); // File size mismatch, return false
+                                return;
+                            }
+                        }
                     }
-                } catch (IOException | JSONException e) {
-                    e.printStackTrace();
-                    callback.onResult(false); // Return false if there was an error during the check
+
+                    // All files are valid
+                    callback.onResult(true);
+                } else {
+                    loger.logDebug("checkFilesFromServerWithLocalFiles: Network error: ", urlConnection.getResponseCode());
+                    callback.onResult(false);
                 }
+            } catch (IOException | JSONException e) {
+                loger.logError("checkFilesFromServerWithLocalFiles: Exception: ", e.getMessage());
+                callback.onResult(false); // Return false if there was an error during the check
             }
         });
     }
@@ -195,7 +189,7 @@ class DownloadHelper {
                 stringBuilder.append(line);
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            loger.logError("convertStreamToString: Exception: ", e.getMessage());
         }
         return stringBuilder.toString();
     }
@@ -253,13 +247,19 @@ class DownloadHelper {
                     }
                 }
 
-                new Handler(Looper.getMainLooper()).post(() -> callback.onComplete(missingFiles));
+                callback.onComplete(missingFiles);
             });
         });
     }
 
     // Helper method to fetch files from a URL and parse JSON using HttpURLConnection
     private void fetchFilesFromUrl(String urlString, FilesCallback<List<FileData>> callback) {
+        // validate url first
+        if (urlString == null || urlString.trim().isEmpty()) {
+            // return empty list on main thread
+            new Handler(Looper.getMainLooper()).post(() -> callback.onComplete(new ArrayList<>()));
+            return;
+        }
         new Thread(() -> {
             List<FileData> fileDataList = new ArrayList<>();
             HttpURLConnection urlConnection = null;
@@ -267,6 +267,8 @@ class DownloadHelper {
                 URL url = new URL(urlString);
                 urlConnection = (HttpURLConnection) url.openConnection();
                 urlConnection.setRequestMethod("GET");
+                urlConnection.setConnectTimeout(15_000); // 15s
+                urlConnection.setReadTimeout(15_000);    // 15s
                 urlConnection.connect();
 
                 if (urlConnection.getResponseCode() == HttpURLConnection.HTTP_OK) {
@@ -288,16 +290,17 @@ class DownloadHelper {
                         FileData fileData = new FileData(name, size, path, fileUrl, gpu);
                         fileDataList.add(fileData);
                     }
+                } else {
+                    loger.logDebug("fetchFilesFromUrl: HTTP code " + urlConnection.getResponseCode() + " for " + urlString);
                 }
-
-                callback.onComplete(fileDataList);
             } catch (Exception e) {
-                e.printStackTrace();
-                callback.onComplete(null);
+                loger.logError("fetchFilesFromUrl exception: " + e.getMessage());
             } finally {
                 if (urlConnection != null) {
-                    urlConnection.disconnect();
+                    try { urlConnection.disconnect(); } catch (Exception ignored) {}
                 }
+                final List<FileData> result = fileDataList;
+                new Handler(Looper.getMainLooper()).post(() -> callback.onComplete(result));
             }
         }).start();
     }
@@ -363,11 +366,7 @@ class DownloadHelper {
                             if (percentComplete != lastReportedOverall || filePercent != lastReportedFile) {
                                 lastReportedOverall = percentComplete;
                                 lastReportedFile = filePercent;
-                                String speedF = finalSpeed;
-                                String downloadedF = downloadedSizeFormatted;
-                                String eta = finalEstimatedTimeLeft;
-                                FileData currentFileCopy = file;
-                                new Handler(Looper.getMainLooper()).post(() -> callback.onProgressUpdate(percentComplete, currentFileCopy, filePercent, speedF, eta, downloadedF));
+                                new Handler(Looper.getMainLooper()).post(() -> callback.onProgressUpdate(percentComplete, file, filePercent, finalSpeed, finalEstimatedTimeLeft, downloadedSizeFormatted));
                             }
                         }
 
@@ -376,20 +375,20 @@ class DownloadHelper {
                         throw new IOException("Server error. HTTP response code: " + urlConnection.getResponseCode());
                     }
                 } catch (IOException e) {
-                    e.printStackTrace();
                     String errorMessage = "Download failed: " + e.getMessage();
+                    loger.logError("downloadFiles: ", errorMessage);
                     new Handler(Looper.getMainLooper()).post(() -> callback.onError(errorMessage));
 
                 } catch (Exception e) {
-                    e.printStackTrace();
                     String errorMessage = "Unexpected error occurred: " + e.getMessage();
+                    loger.logError("downloadFiles: ", errorMessage);
                     new Handler(Looper.getMainLooper()).post(() -> callback.onError(errorMessage));
                     shutdown();
                 } finally {
                     try {
                         if (urlConnection != null) urlConnection.disconnect();
                     } catch (Exception e) {
-                        e.printStackTrace();
+                        loger.logError("downloadFiles: Exception: ", e.getMessage());
                     }
                 }
             }
@@ -472,23 +471,17 @@ class DownloadHelper {
         }
 
         // Run both checks asynchronously
-        checkFilesFromServerWithLocalFiles(dataUrl, new FileCheckCallback<Boolean>() {
-            @Override
-            public void onResult(Boolean dataStatus) {
-                // Check sampUrl after dataUrl completes
-                loger.logDebug("checkUpdates: dataStatus: ",dataStatus);
-                checkFilesFromServerWithLocalFiles(sampUrl, new FileCheckCallback<Boolean>() {
-                    @Override
-                    public void onResult(Boolean sampStatus) {
-                        // If either dataStatus or sampStatus is false, we need an update
-                        loger.logDebug("checkUpdates: sampStatus: ",sampStatus);
-                        boolean updateNeeded = !dataStatus || !sampStatus;
-                        loger.logDebug("checkUpdates: updateNeeded: ",!dataStatus);
+        checkFilesFromServerWithLocalFiles(dataUrl, dataStatus -> {
+            // Check sampUrl after dataUrl completes
+            loger.logDebug("checkUpdates: dataStatus: ",dataStatus);
+            checkFilesFromServerWithLocalFiles(sampUrl, sampStatus -> {
+                // If either dataStatus or sampStatus is false, we need an update
+                loger.logDebug("checkUpdates: sampStatus: ",sampStatus);
+                boolean updateNeeded = !dataStatus || !sampStatus;
+                loger.logDebug("checkUpdates: updateNeeded: ",!dataStatus);
 //                        callback.onResult(updateNeeded);
-                        callback.onResult(!dataStatus);
-                    }
-                });
-            }
+                callback.onResult(!dataStatus);
+            });
         });
     }
 

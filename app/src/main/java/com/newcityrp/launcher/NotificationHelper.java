@@ -229,7 +229,7 @@ public class NotificationHelper {
                 cancelIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
-        NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CHANNEL_ID)
+        NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, D_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_ncrp_monocrome)
                 .setContentTitle("NewCityRP: Updating")
                 .setContentText(title)
