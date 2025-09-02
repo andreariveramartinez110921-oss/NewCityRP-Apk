@@ -1,7 +1,6 @@
 package com.newcityrp.launcher;
 
 import android.content.Context;
-import android.os.Build.VERSION;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.DatagramPacket;
@@ -11,70 +10,86 @@ import java.net.SocketException;
 import java.net.UnknownHostException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.Random;
 import java.util.StringTokenizer;
 
 public final class ServerQuery {
     private DatagramSocket socket = null;
     private InetAddress serverAddress = null;
-    private String serverIp;
-    private String serverHostAddress;
-    private int port;
-    private Random random;
-    private boolean isInitialized;
+    private String serverIp = "";
+    private String serverHostAddress = "";
+    private int port = 0;
+    private final Random random = new Random();
+    private boolean isInitialized = false;
 
-    private LogManager logManager; // Assuming logManager is initialized elsewhere
+    // lock to protect socket send/receive/close
+    private final Object socketLock = new Object();
+
+    private final LogManager logManager;
 
     public ServerQuery(String ip, int port, Context context) {
-        this.serverIp = "";
-        this.serverHostAddress = "";
-        this.port = 0;
-        this.random = new Random();
-        this.isInitialized = true;
         this.logManager = new LogManager(context);
 
         try {
             this.serverIp = ip;
             this.serverAddress = InetAddress.getByName(ip);
-            this.serverHostAddress = serverAddress.getHostAddress();
+            this.serverHostAddress = this.serverAddress.getHostAddress();
         } catch (UnknownHostException e) {
-            logManager.logDebug("ServerQuery: Initialization failed", e.toString());
-            this.isInitialized = false;
+            logManager.logDebug("ServerQuery: Initialization failed - unknown host", e.toString());
+            this.serverAddress = null;
         }
 
         try {
             this.socket = new DatagramSocket();
-            this.socket.setSoTimeout(2000);
+            this.socket.setSoTimeout(2000); // 2s timeout
         } catch (SocketException e) {
             logManager.logDebug("ServerQuery: Socket creation failed", e.toString());
-            this.isInitialized = false;
+            this.socket = null;
         }
 
         this.port = port;
+        this.isInitialized = (this.serverAddress != null && this.socket != null);
+        if (!this.isInitialized) {
+            logManager.logDebug("ServerQuery: Not initialized properly", "serverAddress:" + (serverAddress != null) + " socket:" + (socket != null));
+        }
     }
 
     private DatagramPacket createPacket(String command) {
-        try {
-            // Construct the initial byte array
-            byte[] data = new byte[10 + command.length()];
-            StringTokenizer tokenizer = new StringTokenizer(serverHostAddress, ".");
+        if (!isInitialized) {
+            logManager.logDebug("ServerQuery: createPacket failed - not initialized", command);
+            return null;
+        }
+        if (serverHostAddress == null || serverHostAddress.isEmpty()) {
+            logManager.logDebug("ServerQuery: createPacket failed - serverHostAddress empty", command);
+            return null;
+        }
 
-            // Prepare the prefix "SAMP"
+        try {
+            StringTokenizer tokenizer = new StringTokenizer(serverHostAddress, ".");
+            if (tokenizer.countTokens() < 4) {
+                logManager.logDebug("ServerQuery: createPacket failed - invalid IP tokens", serverHostAddress);
+                return null;
+            }
+
+            byte[] commandBytes = command.getBytes(StandardCharsets.US_ASCII);
+            byte[] data = new byte[10 + commandBytes.length];
+
+            // SAMP prefix
             data[0] = 'S'; data[1] = 'A'; data[2] = 'M'; data[3] = 'P';
 
-            // Add IP address bytes
+            // IP bytes
             data[4] = (byte) Integer.parseInt(tokenizer.nextToken());
             data[5] = (byte) Integer.parseInt(tokenizer.nextToken());
             data[6] = (byte) Integer.parseInt(tokenizer.nextToken());
             data[7] = (byte) Integer.parseInt(tokenizer.nextToken());
 
-            // Add port bytes
+            // port - low byte first (original code used this)
             data[8] = (byte) (port & 0xFF);
             data[9] = (byte) ((port >> 8) & 0xFF);
 
-            // Add command in ASCII format
-            byte[] commandBytes = command.getBytes(StandardCharsets.US_ASCII);
             System.arraycopy(commandBytes, 0, data, 10, commandBytes.length);
 
             return new DatagramPacket(data, data.length, serverAddress, port);
@@ -84,74 +99,122 @@ public final class ServerQuery {
         }
     }
 
-    private String receiveResponse() {
-        if (socket == null) {
-            logManager.logDebug("ServerQuery", "Socket is not initialized.");
-            return "";
+    /**
+     * Returns exact-length byte[] or null on error/timeout
+     */
+    private byte[] receiveData() {
+        if (!isInitialized) {
+            logManager.logDebug("ServerQuery", "receiveData: not initialized");
+            return null;
         }
-        try {
-            DatagramPacket packet = new DatagramPacket(new byte[1024], 1024);
-            socket.receive(packet);
-            String response = new String(packet.getData()).trim();
-            logManager.logDebug("ServerQuery: Received response", response);
-            return response;
-        } catch (IOException e) {
-            logManager.logDebug("ServerQuery: Receive failed", e.toString());
-            return "";
+
+        byte[] buffer = new byte[4096];
+        DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
+
+        synchronized (socketLock) {
+            if (socket == null || socket.isClosed()) {
+                logManager.logDebug("ServerQuery", "receiveData: socket null or closed");
+                return null;
+            }
+            try {
+                socket.receive(packet); // may throw SocketTimeoutException
+                int len = packet.getLength();
+                byte[] actual = Arrays.copyOf(packet.getData(), len);
+                // log ASCII-trimmed string safely (avoid binary noise)
+                try {
+                    String ascii = new String(actual, StandardCharsets.US_ASCII).trim();
+                    logManager.logDebug("ServerQuery: Data received", ascii);
+                } catch (Exception ex) {
+                    // ignore formatting errors in logging
+                    logManager.logDebug("ServerQuery: Data received (raw bytes)", "len=" + len);
+                }
+                return actual;
+            } catch (IOException e) {
+                logManager.logDebug("ServerQuery: Data reception failed", e.toString());
+                return null;
+            }
         }
     }
 
-    private byte[] receiveData() {
-        if (socket == null) {
-            logManager.logDebug("ServerQuery", "Socket is not initialized.");
-            return new byte[3072];
-        }
+    /**
+     * Returns ASCII-string response or null on error/timeout
+     */
+    private String receiveResponse() {
+        byte[] data = receiveData();
+        if (data == null) return null;
+
         try {
-            DatagramPacket packet = new DatagramPacket(new byte[3072], 3072);
-            socket.receive(packet);
-            logManager.logDebug("ServerQuery: Data received", new String(packet.getData()).trim(), StandardCharsets.US_ASCII);
-            return packet.getData();
-        } catch (IOException e) {
-            logManager.logDebug("ServerQuery: Data reception failed", e.toString());
-            return new byte[3072];
+            String response = new String(data, StandardCharsets.US_ASCII).trim();
+            logManager.logDebug("ServerQuery: Received response", response);
+            return response;
+        } catch (Exception e) {
+            logManager.logDebug("ServerQuery: receiveResponse decode failed", e.toString());
+            return null;
         }
     }
 
     private void sendPacket(DatagramPacket packet) {
-        try {
-            if (socket != null) {
-                socket.send(packet);
-                logManager.logDebug("ServerQuery: Packet sent", new String(packet.getData()).trim());
+        if (packet == null) {
+            logManager.logDebug("ServerQuery", "sendPacket: packet is null, skipping");
+            return;
+        }
+
+        synchronized (socketLock) {
+            if (socket == null || socket.isClosed()) {
+                logManager.logDebug("ServerQuery", "sendPacket: socket is null or closed, skipping send");
+                return;
             }
-        } catch (IOException e) {
-            logManager.logDebug("ServerQuery: Packet sending failed", e.toString());
+            try {
+                socket.send(packet);
+                // logging trimmed to avoid binary noise
+                try {
+                    String snippet = new String(packet.getData(), 0, Math.min(packet.getLength(), 128), StandardCharsets.US_ASCII);
+                    logManager.logDebug("ServerQuery: Packet sent", snippet);
+                } catch (Exception ex) {
+                    logManager.logDebug("ServerQuery: Packet sent (bytes)", "len=" + packet.getLength());
+                }
+            } catch (IOException e) {
+                logManager.logDebug("ServerQuery: Packet sending failed", e.toString());
+            } catch (Exception e) {
+                // defensive catch for any unexpected errors from underlying impl
+                logManager.logDebug("ServerQuery: Unexpected error while sending", e.toString());
+            }
         }
     }
 
     public void closeSocket() {
-        if (socket != null) {
-            socket.close();
-            logManager.logDebug("ServerQuery", "Socket closed.");
+        synchronized (socketLock) {
+            if (socket != null && !socket.isClosed()) {
+                socket.close();
+                logManager.logDebug("ServerQuery", "Socket closed.");
+            }
+            socket = null;
+            isInitialized = false;
         }
     }
 
     public boolean pingServer() {
         if (!isInitialized) {
+            logManager.logDebug("ServerQuery", "pingServer: not initialized");
             return false;
         }
 
         int uniqueId = random.nextInt(8999) + 1000;
         String command = "p" + uniqueId;
-        sendPacket(createPacket(command));
+        DatagramPacket packet = createPacket(command);
+        sendPacket(packet);
 
         try {
             String response = receiveResponse();
-            //boolean success = response.startsWith(command);
-            // Clean the response to remove non-ASCII characters
-String cleanResponse = response.replaceAll("[^\\x00-\\x7F]", "");
+            if (response == null) {
+                logManager.logDebug("ServerQuery: Ping response null (timeout?)", command);
+                return false;
+            }
 
-// Check if the cleaned response contains the command
-boolean success = cleanResponse.contains(command);
+            // Clean the response to remove non-ASCII characters
+            String cleanResponse = response.replaceAll("[^\\x00-\\x7F]", "");
+
+            boolean success = cleanResponse.contains(command);
             logManager.logDebug("ServerQuery: Ping success", String.valueOf(success), "response: ", cleanResponse, "cmd: ", command);
             return success;
         } catch (Exception e) {
@@ -160,51 +223,91 @@ boolean success = cleanResponse.contains(command);
         }
     }
 
+    /**
+     * Returns string array or null if failed to fetch info
+     */
     public String[] getServerInfo() {
-        sendPacket(createPacket("i"));
-        ByteBuffer buffer = ByteBuffer.wrap(receiveData());
-        buffer.order(ByteOrder.LITTLE_ENDIAN);
-        buffer.position(11);
+        if (!isInitialized) {
+            logManager.logDebug("ServerQuery", "getServerInfo: not initialized");
+            return null;
+        }
 
-        String[] serverInfo = new String[6];
+        sendPacket(createPacket("i"));
+        byte[] data = receiveData();
+        if (data == null || data.length < 12) {
+            logManager.logDebug("ServerQuery", "getServerInfo: receiveData returned null or too short");
+            return null;
+        }
+
         try {
-            serverInfo[0] = Byte.toString(buffer.get()); // server is locked or not(password enabled)
+            ByteBuffer buffer = ByteBuffer.wrap(data);
+            buffer.order(ByteOrder.LITTLE_ENDIAN);
+
+            // adjust position based on protocol: your original used position(11)
+            // but make sure buffer length is enough
+            if (buffer.capacity() <= 11) {
+                logManager.logDebug("ServerQuery", "getServerInfo: packet too short for header");
+                return null;
+            }
+            buffer.position(11);
+
+            String[] serverInfo = new String[6];
+            serverInfo[0] = Byte.toString(buffer.get()); // locked
             serverInfo[1] = Short.toString(buffer.getShort()); // players online
             serverInfo[2] = Short.toString(buffer.getShort()); // max players
 
-            // Read server name
+            // safe read string with length checks
             int nameLength = buffer.getInt();
+            if (nameLength < 0 || nameLength > buffer.remaining()) {
+                logManager.logDebug("ServerQuery", "getServerInfo: invalid nameLength=" + nameLength);
+                return null;
+            }
             byte[] nameBytes = new byte[nameLength];
             buffer.get(nameBytes);
-            serverInfo[3] = new String(nameBytes, "windows-1251");
+            serverInfo[3] = new String(nameBytes, Charset.forName("windows-1251"));
 
-            // Read server mode
             int modeLength = buffer.getInt();
+            if (modeLength < 0 || modeLength > buffer.remaining()) {
+                logManager.logDebug("ServerQuery", "getServerInfo: invalid modeLength=" + modeLength);
+                return null;
+            }
             byte[] modeBytes = new byte[modeLength];
             buffer.get(modeBytes);
-            serverInfo[4] = new String(modeBytes);
+            serverInfo[4] = new String(modeBytes, StandardCharsets.US_ASCII);
 
-            // Read map name
             int mapLength = buffer.getInt();
+            if (mapLength < 0 || mapLength > buffer.remaining()) {
+                logManager.logDebug("ServerQuery", "getServerInfo: invalid mapLength=" + mapLength);
+                return null;
+            }
             byte[] mapBytes = new byte[mapLength];
             buffer.get(mapBytes);
-            serverInfo[5] = new String(mapBytes);
+            serverInfo[5] = new String(mapBytes, StandardCharsets.US_ASCII);
 
             logManager.logDebug("ServerQuery: Server info retrieved", String.join(", ", serverInfo));
-        } catch (UnsupportedEncodingException e) {
-            logManager.logDebug("ServerQuery: Encoding error", e.toString());
+            return serverInfo;
+        } catch (Exception e) {
+            logManager.logDebug("ServerQuery: Unexpected parse error", e.toString());
+            return null;
         }
-
-        return serverInfo;
     }
 
     public long getPingTime() {
+        if (!isInitialized) {
+            logManager.logDebug("ServerQuery", "getPingTime: not initialized");
+            return -1;
+        }
+
         int uniqueId = random.nextInt(8999) + 1000;
         String command = "p" + uniqueId;
         DatagramPacket packet = createPacket(command);
         long startTime = System.currentTimeMillis();
         sendPacket(packet);
-        receiveData();
+        byte[] resp = receiveData();
+        if (resp == null) {
+            logManager.logDebug("ServerQuery", "getPingTime: no response (timeout?)");
+            return -1;
+        }
         long pingTime = System.currentTimeMillis() - startTime;
         logManager.logDebug("ServerQuery: Ping time", String.valueOf(pingTime));
         return pingTime;

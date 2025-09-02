@@ -1,5 +1,8 @@
 package com.newcityrp.launcher;
 
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.WindowManager;
 import android.widget.Button;
@@ -20,7 +23,7 @@ import java.util.UUID;
 
 public class GameFileUpdateActivity extends AppCompatActivity {
 
-    private static final String DOWNLOAD_WORK_NAME = "samp_game_file_download";
+    public static final String DOWNLOAD_WORK_NAME = "samp_game_file_download";
     private static final String DOWNLOAD_TAG = "samp_download_task";
 
     private LogManager logManager;
@@ -39,6 +42,7 @@ public class GameFileUpdateActivity extends AppCompatActivity {
     private UUID workId;
     private Observer<WorkInfo> workObserver;
     private CustomDialog cancelDialog;
+    private boolean workFinished = false;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -69,6 +73,38 @@ public class GameFileUpdateActivity extends AppCompatActivity {
 
         Button cancelBtn = findViewById(R.id.btnCancelDownload);
         cancelBtn.setOnClickListener(v -> onBackPressed());
+        logManager.logDebug("onCreate invoked in GameFileUpdateActivity");
+    }
+
+    private void handleDownloadStateChange(WorkInfo.State state)
+    {
+        if (workFinished) {
+            return;
+        }
+        workFinished = true;
+
+        switch(state) {
+             case SUCCEEDED: {
+                 Toast.makeText(this, "Game files updated successfully!", Toast.LENGTH_SHORT).show();
+                 logManager.logDebug("Game files updated successfully!");
+                 break;
+             }
+             case FAILED:{
+                 Toast.makeText(this, "Download failed. Please retry.", Toast.LENGTH_LONG).show();
+                 logManager.logError("Download failed. Please retry.");
+                 break;
+             }
+             case CANCELLED: {
+                 Toast.makeText(this, "Download cancelled.", Toast.LENGTH_SHORT).show();
+                 logManager.logDebug("Download cancelled.");
+                 break;
+             }
+        }
+
+        WorkManager.getInstance(this)
+                .getWorkInfosForUniqueWorkLiveData(DOWNLOAD_WORK_NAME)
+                .removeObservers(this);
+        utilManager.launchMainActivityFreshly(this);
     }
 
     private void initializeWorkObserver() {
@@ -99,15 +135,8 @@ public class GameFileUpdateActivity extends AppCompatActivity {
 
             // Handle work state
             WorkInfo.State state = workInfo.getState();
-            if (state == WorkInfo.State.SUCCEEDED) {
-                Toast.makeText(this, "Game files updated successfully!", Toast.LENGTH_SHORT).show();
-                utilManager.launchMainActivityFreshly(this);
-            } else if (state == WorkInfo.State.FAILED) {
-                Toast.makeText(this, "Download failed. Please retry.", Toast.LENGTH_LONG).show();
-                utilManager.launchMainActivityFreshly(this);
-            } else if (state == WorkInfo.State.CANCELLED) {
-                Toast.makeText(this, "Download cancelled.", Toast.LENGTH_SHORT).show();
-                utilManager.launchMainActivityFreshly(this);
+            if (state == WorkInfo.State.SUCCEEDED || state == WorkInfo.State.FAILED || state == WorkInfo.State.CANCELLED) {
+                handleDownloadStateChange(state);
             }
         };
     }
@@ -175,10 +204,11 @@ public class GameFileUpdateActivity extends AppCompatActivity {
                 .setMessage("Are you sure you want to cancel the download?")
                 .setCancelable(false)
                 .setPositiveButton("Yes", vi -> {
+                    SharedPreferences sharedPrefs = getApplicationContext().getSharedPreferences("AppSettings", Context.MODE_PRIVATE);
+                    sharedPrefs.edit().putBoolean("download_canceled_by_user", true).apply();
                     if (workId != null) {
-                        WorkManager.getInstance(getApplicationContext()).cancelWorkById(workId);
+                        WorkManager.getInstance(getApplicationContext()).cancelUniqueWork(DOWNLOAD_WORK_NAME);
                     }
-                    utilManager.launchMainActivityFreshly(this);
                 })
                 .setNegativeButton("No", vi -> {
                     // Dismiss dialog
@@ -202,7 +232,7 @@ public class GameFileUpdateActivity extends AppCompatActivity {
             cancelDialog = null;
         }
 //        if (workId != null) {
-//            WorkManager.getInstance(getApplicationContext()).cancelWorkById(workId);
+//            WorkManager.getInstance(getApplicationContext()).cancelUniqueWork(DOWNLOAD_WORK_NAME);
 //        }
         logManager.logDebug("onDestroy invoked in GameFileUpdateActivity");
     }

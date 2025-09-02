@@ -277,6 +277,11 @@ public class SettingsFragment extends Fragment {
         if (deleteDirectory(gameFilesDir)) {
             showAnimatedToast("Game cache cleared successfully.");
 
+            // Remove game type from preferences
+             SharedPreferences.Editor editor = preferences.edit();
+             editor.remove("gameType");
+             editor.apply();
+
             // Animate success state
             MaterialCardView dataCard = getView().findViewById(R.id.cardDataManagement);
             if (dataCard != null) {

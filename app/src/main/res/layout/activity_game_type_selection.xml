@@ -1,64 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_height="match_parent"
-    android:layout_width="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+<RelativeLayout
+xmlns:android="http://schemas.android.com/apk/res/android"
+xmlns:app="http://schemas.android.com/apk/res-auto"
+android:layout_width="match_parent"
+android:layout_height="match_parent"
+android:background="@drawable/serversbg"
+android:backgroundTint="#BB202020"
+android:backgroundTintMode="src_atop">
 
-    <ImageView
-         android:layout_height="match_parent"
-         android:layout_width="match_parent"
-         android:scaleType="centerCrop"
-         android:src="@drawable/background"
-         android:id="@+id/backgroundImage" />
+<!-- Center Card -->
+<com.google.android.material.card.MaterialCardView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_centerInParent="true"
+    android:layout_margin="16dp"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp"
+    app:cardBackgroundColor="#AB303030">
 
     <LinearLayout
-         android:layout_height="wrap_content"
-         android:layout_width="match_parent"
-         android:layout_centerInParent="true"
-         android:gravity="center"
-         android:padding="24dp"
-         android:orientation="vertical">
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:gravity="center">
 
         <TextView
-             android:layout_height="wrap_content"
-             android:layout_width="wrap_content"
-             android:layout_marginBottom="24dp"
-             android:gravity="center"
-             android:textSize="24sp"
-             android:textColor="@color/textColorPrimary"
-             android:id="@+id/chooseGameTypeText"
-             android:text="Game Data Selection"
-             android:textStyle="bold" />
+            android:layout_height="wrap_content"
+            android:layout_width="wrap_content"
+            android:layout_marginBottom="24dp"
+            android:gravity="center"
+            android:textSize="24sp"
+            android:textColor="@color/textColorPrimary"
+            android:id="@+id/chooseGameTypeText"
+            android:text="Game Data Selection"
+            android:textStyle="bold" />
 
         <com.google.android.material.button.MaterialButton
-             android:layout_height="wrap_content"
-             android:layout_width="match_parent"
-             android:layout_marginBottom="30dp"
-             android:padding="8dp"
-             android:paddingBottom="15dp"
-             android:textColor="#FFFFFF"
-             android:textSize="16sp"
-             app:backgroundTint="#FF6B6B"
-             app:cornerRadius="12dp"
-             style="@style/Widget.MaterialComponents.Button"
-             android:paddingTop="15dp"
-             android:id="@+id/dataSelectionLiteButton"
-             android:text="Lite (900 MB)" />
+            android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            android:layout_marginBottom="30dp"
+            android:padding="8dp"
+            android:paddingBottom="15dp"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            app:backgroundTint="#FF6B6B"
+            app:cornerRadius="12dp"
+            style="@style/Widget.MaterialComponents.Button"
+            android:paddingTop="15dp"
+            android:id="@+id/dataSelectionLiteButton"
+            android:text="Lite (900 MB)" />
 
         <com.google.android.material.button.MaterialButton
-             android:layout_height="wrap_content"
-             android:layout_width="match_parent"
-             android:padding="8dp"
-             android:paddingBottom="15dp"
-             android:textColor="#FFFFFF"
-             android:textSize="16sp"
-             app:backgroundTint="#FF6B6B"
-             app:cornerRadius="12dp"
-             style="@style/Widget.MaterialComponents.Button"
-             android:paddingTop="15dp"
-             android:id="@+id/dataSelectionFullButton"
-             android:text="Full (2.3 GB)" />
+            android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            android:padding="8dp"
+            android:paddingBottom="15dp"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            app:backgroundTint="#FF6B6B"
+            app:cornerRadius="12dp"
+            style="@style/Widget.MaterialComponents.Button"
+            android:paddingTop="15dp"
+            android:id="@+id/dataSelectionFullButton"
+            android:text="Full (2.3 GB)" />
 
     </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>
 
 </RelativeLayout>

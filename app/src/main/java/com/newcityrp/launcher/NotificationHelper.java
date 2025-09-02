@@ -218,6 +218,7 @@ public class NotificationHelper {
     }
 
     public static Notification buildProgressNotification(Context ctx, String title, int progressPercent, boolean indeterminate, UUID workId) {
+        Log.d("NotificationHelper", "buildProgressNotification called: "+title);
         ensureChannel(ctx);
         Intent cancelIntent = new Intent(ctx, CancelDownloadReceiver.class);
         cancelIntent.setAction("com.newcityrp.CANCEL_DOWNLOAD");
@@ -229,6 +230,17 @@ public class NotificationHelper {
                 cancelIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
+
+        Intent onClickIntent = new Intent(ctx, GameFileUpdateActivity.class);
+        onClickIntent.putExtra("from_notification_click", true);
+
+        PendingIntent onClickPI = PendingIntent.getActivity(
+                ctx,
+                workId.hashCode(),
+                onClickIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
         NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, D_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_ncrp_monocrome)
                 .setContentTitle("NewCityRP: Updating")
@@ -237,6 +249,7 @@ public class NotificationHelper {
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setSilent(true)
                 .setOngoing(true)
+                .setContentIntent(onClickPI)
                 .addAction(R.drawable.ic_close, "Cancel", cancelPI);
 
         if (!indeterminate) {

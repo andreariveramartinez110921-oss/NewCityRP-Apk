@@ -94,6 +94,7 @@
             android:name=".GameFileUpdateActivity"
             android:exported="false"
             android:label="Game File Update"
+            android:launchMode="singleTop"
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme" />
     </application>

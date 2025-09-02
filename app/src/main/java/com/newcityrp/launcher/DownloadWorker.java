@@ -2,8 +2,10 @@ package com.newcityrp.launcher;
 
 import android.app.Notification;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.work.Data;
@@ -55,6 +57,14 @@ public class DownloadWorker extends Worker {
     @Override
     public Result doWork() {
         try {
+            // check if download was canceled by user
+            SharedPreferences sharedPrefs = ctx.getSharedPreferences("AppSettings", Context.MODE_PRIVATE);
+            boolean isCanceled = sharedPrefs.getBoolean("download_canceled_by_user", false);
+            if (isCanceled) {
+                logManager.logWarn("DownloadWorker: The user already canceled the work. Aborting...");
+                return Result.failure();
+            }
+
             // Create initial foreground notification & start as foreground
             Notification notif = NotificationHelper.buildProgressNotification(ctx, "Preparing download...", 0, true, getId());
             ForegroundInfo fi = createForegroundInfo(notif, 0);
@@ -133,6 +143,7 @@ public class DownloadWorker extends Worker {
                     byte[] buffer = new byte[16 * 1024];
                     int read;
                     int lastReportedFilePercent = -1;
+                    int lastReportedPercent = -1;
                     while ((read = in.read(buffer)) != -1) {
                         if (isStopped()) {
                             // cleanup and exit
@@ -171,7 +182,10 @@ public class DownloadWorker extends Worker {
                                     .build();
 
                             setProgressAsync(progress);
+                        }
 
+                        if(overallPercent != lastReportedPercent) {
+                            lastReportedPercent = overallPercent;
                             // Update the foreground notification so user sees progress in notification area
                             Notification updated = NotificationHelper.buildProgressNotification(ctx,
                                     String.format("Downloading... %d%%", overallPercent), overallPercent, false, getId());

@@ -13,7 +13,7 @@ class UtilManager {
 
     private final Context context;
     private HttpClient httpClient;
-    private LogManager loger;
+    private final LogManager loger;
     private DownloadHelper downloadHelper;
     private AlertManager alertManager;
 
@@ -29,11 +29,30 @@ class UtilManager {
     }
 
     public void launchMainActivityFreshly(Context context) {
+        loger.logDebug("launchMainActivityFreshly invoked in UtilManager");
+        checkContextType(context);
         Intent intent = new Intent(context, MainActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         context.startActivity(intent);
-        if (context instanceof Activity) {
+        if (context instanceof Activity && !((Activity) context).isFinishing() && !((Activity) context).isDestroyed() && !(context instanceof MainActivity)) {
             ((Activity) context).finish();
+        }
+    }
+
+    public void checkContextType(Context context) {
+        if (context instanceof android.app.Activity) {
+            loger.logDebug("checkContextType: Context is an Activity.");
+            // You can cast and get more specific info if needed
+            android.app.Activity activity = (android.app.Activity) context;
+            loger.logDebug("checkContextType: Activity name: " + activity.getClass().getSimpleName());
+        } else if (context instanceof android.app.Service) {
+            loger.logDebug("checkContextType: Context is a Service.");
+            android.app.Service service = (android.app.Service) context;
+            loger.logDebug("checkContextType: Service name: " + service.getClass().getSimpleName());
+        } else if (context instanceof android.app.Application) {
+            loger.logDebug("checkContextType: Context is the Application context.");
+        } else {
+            loger.logDebug("checkContextType: Context is another type, possibly a ContextWrapper or unknown.");
         }
     }
 
@@ -42,7 +61,7 @@ class UtilManager {
             PackageInfo packageInfo = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
             return packageInfo.versionName; // Fetch the version name
         } catch (PackageManager.NameNotFoundException e) {
-            e.printStackTrace();
+            loger.logError("Error fetching app version: " + e.getMessage());
             return "Unknown"; // Return a default value in case of an error
         }
     }

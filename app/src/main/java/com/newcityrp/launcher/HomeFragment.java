@@ -63,10 +63,10 @@ public class HomeFragment extends Fragment {
         preferences = requireActivity().getSharedPreferences("GameUpdatePrefs", Context.MODE_PRIVATE);
 
         // Force gameType to 'lite' so the app always uses lite data without selection
-        SharedPreferences apppref = requireActivity().getSharedPreferences("AppSettings", Context.MODE_PRIVATE);
-        SharedPreferences.Editor appEditor = apppref.edit();
-        appEditor.putString("gameType", "lite");
-        appEditor.apply();
+//        SharedPreferences apppref = requireActivity().getSharedPreferences("AppSettings", Context.MODE_PRIVATE);
+//        SharedPreferences.Editor appEditor = apppref.edit();
+//        appEditor.putString("gameType", "lite");
+//        appEditor.apply();
 
         fetchGameFileURLs();
 
@@ -97,25 +97,26 @@ public class HomeFragment extends Fragment {
 
         updateGameStatusText();
 
-        updateGameButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                // Show confirmation dialog
-                new CustomDialog(getActivity())
-                        .setTitle("Confirm Update")
-                        .setMessage("Are you sure you want to update the game files?")
-                        .setPositiveButton("Yes", vi -> {
-                            Intent intent = new Intent(getActivity(), GameFileUpdateActivity.class);
-                            startActivity(intent);
-                            if (getActivity() instanceof MainActivity) {
-                                ((MainActivity) getActivity()).finishActivity();
-                            }
-                        })
-                        .setNegativeButton("No", vi -> {
-                            // Just dismiss
-                        })
-                        .show();
-            }
+        updateGameButton.setOnClickListener(v -> {
+            // Show confirmation dialog
+            new CustomDialog(getActivity())
+                    .setTitle("Confirm Update")
+                    .setMessage("Are you sure you want to update the game files?")
+                    .setPositiveButton("Yes", vi -> {
+                        // Set download canceled flag to false
+                        SharedPreferences apppref = requireActivity().getSharedPreferences("AppSettings", Context.MODE_PRIVATE);
+                        apppref.edit().putBoolean("download_canceled_by_user", false).apply();
+                        // Start download service
+                        Intent intent = new Intent(getActivity(), GameFileUpdateActivity.class);
+                        startActivity(intent);
+                        if (getActivity() instanceof MainActivity) {
+                            ((MainActivity) getActivity()).finishActivity();
+                        }
+                    })
+                    .setNegativeButton("No", vi -> {
+                        // Just dismiss
+                    })
+                    .show();
         });
 
         TextView NCRPWebsiteLink = view.findViewById(R.id.NCRPWebsiteLink);
@@ -272,7 +273,7 @@ public class HomeFragment extends Fragment {
 
     private void fetchGameFileURLs() {
         httpClient.fetchData(
-                "mobile/update_new.json",
+                "mobile/update.json",
                 new HttpClient.DataCallback() {
             @Override
             public void onSuccess(JSONObject data) {
