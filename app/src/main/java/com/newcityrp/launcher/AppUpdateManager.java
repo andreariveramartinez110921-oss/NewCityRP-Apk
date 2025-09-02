@@ -82,6 +82,7 @@ public class AppUpdateManager {
     }
 
     public void checkForUpdates(JSONObject versionData) {
+        if(!PermissionHelper.arePermissionsGrantedEx(activity)) return;
         try {
             PackageManager pm = activity.getPackageManager();
             PackageInfo packageInfo = pm.getPackageInfo(activity.getPackageName(), 0);

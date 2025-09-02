@@ -148,6 +148,19 @@ public class PermissionHelper {
 
         return voiceGranted && notificationGranted;
     }
+
+    public static boolean arePermissionsGrantedEx(Context context) {
+        // Check for voice recording permission
+        boolean voiceGranted = ActivityCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+
+        // Check for notification permission (required on Android 13+)
+        boolean notificationGranted = true;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            notificationGranted = NotificationManagerCompat.from(context).areNotificationsEnabled();
+        }
+
+        return voiceGranted && notificationGranted;
+    }
     
     public boolean areVoiceAndNotifyGranted() {
         // Check for voice recording permission
