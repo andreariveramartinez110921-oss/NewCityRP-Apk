@@ -8,7 +8,6 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
-import android.widget.Toast;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.core.content.ContextCompat;
@@ -36,18 +35,6 @@ public class PermissionHelper {
         this.alertManager = new AlertManager((Activity) context);
         this.callback = callback;
     }
-
-    public void restartApp(Activity activity) {
-        Toast.makeText(activity, "Restarting", Toast.LENGTH_LONG).show();
-    if (activity != null) {
-        Intent intent = activity.getPackageManager().getLaunchIntentForPackage(activity.getPackageName());
-        if (intent != null) {
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
-            activity.startActivity(intent);
-            activity.finishAffinity(); // Closes all activities
-        }
-    }
-}
 
     public void checkAndRequestPermissions() {
         isMicrophonePermissionGranted = ContextCompat.checkSelfPermission(

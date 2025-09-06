@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">NewCityRp</string>
+    <string name="app_name">NCRP Client</string>
     <string name="app_name_long">New City Roleplay</string>
     <string name="discord_icon_desc">Discord</string>
     <string name="whatsapp_icon_desc">WhatsApp</string>
@@ -48,4 +48,6 @@
     <string name="development_team_desc">Meet the talented developers behind New City Roleplay\'s innovative features and seamless gameplay experience.</string>
     <string name="ncrp_about_website">🌐 Website:</string>
     <string name="ncrp_about_website_value">NewCityRP</string>
+    <string name="official_community_website">🌐 Website:</string>
+    <string name="official_community_website_value">newcityrp.co.in</string>
 </resources>

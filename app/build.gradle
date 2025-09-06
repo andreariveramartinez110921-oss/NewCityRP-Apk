@@ -93,6 +93,14 @@ android {
         viewBinding true
         prefab true // Required for native dependencies
     }
+
+    applicationVariants.configureEach { variant ->
+        if (variant.buildType.name == "release") {
+            variant.outputs.configureEach { output ->
+                outputFileName = "NCRP-Client-V${versionMajor}.${versionMinor}-${versionSuffix}(${versionProps['VERSION_CODE']}).apk"
+            }
+        }
+    }
 }
 
 // Task to increment version for release builds

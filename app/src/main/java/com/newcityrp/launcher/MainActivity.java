@@ -7,7 +7,6 @@ import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.Bundle;
 import android.util.Log;
-import android.widget.Toast;
 import android.content.Context;
 import android.content.SharedPreferences;
 import javax.microedition.khronos.opengles.GL10;
@@ -128,7 +127,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         logManager.logInfo("========Application started========");
-        Toast.makeText(this, getString(R.string.app_name_long) + " v" + getAppVersion(), Toast.LENGTH_LONG).show();
+        new AlertManager(this).showAlert("Welcome to " + getString(R.string.app_name_long) + " v" + getAppVersion() + " Official Client", AlertManager.AlertType.INFO);
     }
 
     public void finishActivity() {

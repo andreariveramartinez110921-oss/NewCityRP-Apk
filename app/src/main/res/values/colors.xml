@@ -9,6 +9,7 @@
     <color name="textColorSecondary">#BBBBBB</color>
 
     <color name="colorRed">#FF2C2C</color>
+    <color name="colorPrimaryAccent">#FF6B6B</color>
     <color name="colorGreen">#A4C639</color>
     <color name="colorYellow">#FFFF00</color>
     

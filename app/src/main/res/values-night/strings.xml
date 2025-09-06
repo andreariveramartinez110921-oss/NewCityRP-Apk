@@ -43,4 +43,6 @@
     <string name="development_team_desc">Meet the talented developers behind New City Roleplay\'s innovative features and seamless gameplay experience.</string>
     <string name="ncrp_about_website">🌐 Website:</string>
     <string name="ncrp_about_website_value">NewCityRP</string>
+    <string name="official_community_website">🌐 Website:</string>
+    <string name="official_community_website_value">newcityrp.co.in</string>
 </resources>

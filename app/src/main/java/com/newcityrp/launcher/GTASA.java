@@ -275,12 +275,6 @@ public class GTASA extends WarMedia implements CustomKeyboard.InputListener {
         // Call super first to ensure Activity/Window are properly initialized before native init
         super.onCreate(bundle);
 
-        //if(!SignatureChecker.isSignatureValid(this, getPackageName()))
-        //{
-        //Toast.makeText(this, "Use original launcher! No remake", Toast.LENGTH_LONG).show();
-        //return;
-        //}
-
         mKeyboard = new CustomKeyboard(this);
 
         mDialog = new DialogManager(this);

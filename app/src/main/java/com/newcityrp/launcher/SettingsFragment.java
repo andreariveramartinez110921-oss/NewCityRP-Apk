@@ -11,15 +11,12 @@ import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.AccelerateDecelerateInterpolator;
 import android.view.animation.OvershootInterpolator;
 import android.widget.SeekBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.cardview.widget.CardView;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.button.MaterialButton;
@@ -39,14 +36,11 @@ public class SettingsFragment extends Fragment {
 
     private final int[] fpsValues = {30, 60, 90};
     private final int[] chatStringValues = {5, 10, 15};
-    private final String[] chatLabels = {"Few", "Normal", "Many"};
-
     private boolean isDebugEnabled = false;
     private Handler animationHandler;
 
     // Animation variables
     private static final long ANIMATION_DURATION = 300;
-    private static final long STAGGER_DELAY = 50;
 
     @Nullable
     @Override
@@ -317,8 +311,7 @@ public class SettingsFragment extends Fragment {
     }
 
     private void showAnimatedToast(String message) {
-        Toast toast = Toast.makeText(getContext(), message, Toast.LENGTH_SHORT);
-        toast.show();
+        new AlertManager(requireActivity()).showAlert(message, AlertManager.AlertType.INFO);
     }
 
     @Override

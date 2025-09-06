@@ -6,7 +6,6 @@ import android.content.Context;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -37,7 +36,9 @@ public class ServersFragment extends Fragment {
     private final List<AsyncTask<?, ?, ?>> runningTasks = new ArrayList<>();
 
     // Track current tab state
-    private boolean isFavoriteMode = true;
+    private boolean isFavoriteMode = false;
+    private boolean isFavLiveDataFeched = false;
+    private boolean isHostedLiveDataFeched = false;
 
     // Server lists
     private List<Server> hostedServerList = new ArrayList<>();
@@ -87,6 +88,7 @@ public class ServersFragment extends Fragment {
     }
 
     private void switchToFavoriteMode() {
+        if(isFavoriteMode) return;
         isFavoriteMode = true;
         updateTabButtonStyles();
         textServersTitle.setText("Add Custom Server");
@@ -95,6 +97,7 @@ public class ServersFragment extends Fragment {
     }
 
     private void switchToHostedMode() {
+        if(!isFavoriteMode) return;
         isFavoriteMode = false;
         updateTabButtonStyles();
         textServersTitle.setText("Available Servers");
@@ -105,7 +108,7 @@ public class ServersFragment extends Fragment {
     private void updateTabButtonStyles() {
         if (isFavoriteMode) {
             // Active favorite button
-            btnFavorite.setBackgroundTintList(getResources().getColorStateList(android.R.color.holo_red_light));
+            btnFavorite.setBackgroundTintList(getResources().getColorStateList(R.color.colorPrimaryAccent));
             btnFavorite.setTextColor(getResources().getColor(android.R.color.white));
             btnFavorite.setStrokeWidth(0);
 
@@ -115,7 +118,7 @@ public class ServersFragment extends Fragment {
             btnHosted.setStrokeWidth(2);
         } else {
             // Active hosted button
-            btnHosted.setBackgroundTintList(getResources().getColorStateList(android.R.color.holo_red_light));
+            btnHosted.setBackgroundTintList(getResources().getColorStateList(R.color.colorPrimaryAccent));
             btnHosted.setTextColor(getResources().getColor(android.R.color.white));
             btnHosted.setStrokeWidth(0);
 
@@ -127,10 +130,12 @@ public class ServersFragment extends Fragment {
     }
 
     private void loadFavoriteServers() {
-        favoriteServerList = favoriteManager.getFavoriteServersAsObjects();
+        if(!isFavLiveDataFeched) favoriteServerList = favoriteManager.getFavoriteServersAsObjects();
         currentAdapter = new ServerAdapter(favoriteServerList, getContext(), true);
         recyclerView.setAdapter(currentAdapter);
 
+        if(isFavLiveDataFeched) return;
+        isFavLiveDataFeched = true;
         // Refresh server data asynchronously
         Context appContext = getContext() != null ? getContext().getApplicationContext() : null;
         for (Server server : favoriteServerList) {
@@ -141,6 +146,12 @@ public class ServersFragment extends Fragment {
     }
 
     private void loadHostedServers() {
+        if(isHostedLiveDataFeched)
+        {
+            currentAdapter = new ServerAdapter(hostedServerList, getContext(), false);
+            recyclerView.setAdapter(currentAdapter);
+            return;
+        }
         serverListRepository.fetchServerList(new ServerListRepository.DataCallback() {
             @Override
             public void onSuccess(JSONObject data) {
@@ -183,6 +194,8 @@ public class ServersFragment extends Fragment {
                 currentAdapter = new ServerAdapter(hostedServerList, getContext(), false);
                 recyclerView.setAdapter(currentAdapter);
 
+                if(isHostedLiveDataFeched) return;
+                isHostedLiveDataFeched = true;
                 // Refresh server data asynchronously
                 Context appContext = getContext() != null ? getContext().getApplicationContext() : null;
                 for (Server server : hostedServerList) {
@@ -438,6 +451,7 @@ public class ServersFragment extends Fragment {
         });
 
         dialog.setOnDismissListener(d -> {
+            if(favoriteManager.isServerFavorite(server) != FavStatus) isFavLiveDataFeched = false;
             if (isFavoriteMode) {
                 if(favoriteManager.isServerFavorite(server) != FavStatus) loadFavoriteServers();  // Reloads list from manager, removing unfavorited servers
             } else if (currentAdapter != null) {
@@ -471,7 +485,7 @@ public class ServersFragment extends Fragment {
                 addServerToFavorites(ip, port);
                 dialog.cancel();
             } else {
-                Toast.makeText(getContext(), "Invalid IP or port format!", Toast.LENGTH_SHORT).show();
+                alertManager.showAlert("Invalid IP or port format!", AlertManager.AlertType.ERROR);
             }
         });
 
@@ -506,10 +520,12 @@ public class ServersFragment extends Fragment {
         // Assuming FavoriteManager handles adding servers to a list or database
         if (!favoriteManager.isServerFavorite(server)) {
             favoriteManager.addServerToFavorites(server);
-            Toast.makeText(getContext(), "Server added to favorites!", Toast.LENGTH_SHORT).show();
+            alertManager.showAlert("Server added to favorites!", AlertManager.AlertType.SUCCESS);
+
+            isFavLiveDataFeched = false;
             loadFavoriteServers();
         } else {
-            Toast.makeText(getContext(), "Server already in favorites!", Toast.LENGTH_SHORT).show();
+            alertManager.showAlert("Server already in favorites!", AlertManager.AlertType.ERROR);
         }
     }
 

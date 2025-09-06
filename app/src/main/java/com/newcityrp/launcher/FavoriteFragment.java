@@ -1,11 +1,9 @@
 package com.newcityrp.launcher;
 
-import android.graphics.Color;
 import android.os.Bundle;
 import android.content.Context;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -17,9 +15,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import android.os.AsyncTask;
 import java.util.List;
-import android.text.InputType;
 import android.widget.EditText;
-import android.widget.LinearLayout;
 import android.content.SharedPreferences;
 import com.google.android.material.button.MaterialButton;
 import java.util.regex.Pattern;
@@ -239,7 +235,7 @@ public void onResume() {
                 addServerToFavorites(ip, port);
                 dialog.cancel();
             } else {
-                Toast.makeText(getContext(), "Invalid IP or port format!", Toast.LENGTH_SHORT).show();
+                alertManager.showAlert("Invalid IP or port format!", AlertManager.AlertType.ERROR);
             }
         });
 
@@ -274,10 +270,10 @@ public void onResume() {
         // Assuming FavoriteManager handles adding servers to a list or database
         if (!favoriteManager.isServerFavorite(server)) {
             favoriteManager.addServerToFavorites(server);
-            Toast.makeText(getContext(), "Server added to favorites!", Toast.LENGTH_SHORT).show();
+            alertManager.showAlert("Server added to favorites!", AlertManager.AlertType.SUCCESS);
             displayServerList();
         } else {
-            Toast.makeText(getContext(), "Server already in favorites!", Toast.LENGTH_SHORT).show();
+            alertManager.showAlert("Server already in favorites!", AlertManager.AlertType.ERROR);
         }
     }
 

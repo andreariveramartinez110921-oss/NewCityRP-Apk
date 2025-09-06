@@ -9,6 +9,7 @@
     <color name="textColorSecondary">#BBBBBB</color>
 
     <color name="colorRed">#FF2C2C</color>
+    <color name="colorPrimaryAccent">#FF6B6B</color>
     <color name="colorGreen">#A4C639</color>
     <color name="colorYellow">#FFFF00</color>
     
@@ -18,4 +19,23 @@
     <color name="errorTextColor">#B71C1C</color>
     <color name="infoTextColor">#0D47A1</color>
     <color name="successTextColor">#1B5E20</color>
+
+    <color name="gradient1">#ffce0e03</color>
+    <color name="gradient2">#fff75514</color>
+    <color name="white">#ffffffff</color>
+
+    <color name="progress_gray">#FFD8D8D8</color>
+    <color name="progress_gray_dark">#FF383838</color>
+    <color name="default_blue_light">#ff33b5e5</color>
+
+    <color name="gray_light">#B0B0B0</color>
+
+    <color name="statusSuccess">#4CAF50</color> <!-- Green -->
+    <color name="statusWarning">#FFC107</color> <!-- Amber -->
+    <color name="statusError">#F44336</color>   <!-- Red -->
+
+    <!-- Text colors depending on background -->
+    <color name="statusOnSuccess">#FFFFFF</color>
+    <color name="statusOnWarning">#000000</color>
+    <color name="statusOnError">#FFFFFF</color>
 </resources>

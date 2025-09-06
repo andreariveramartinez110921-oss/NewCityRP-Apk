@@ -36,7 +36,7 @@
          app:menu="@menu/bottom_nav_menu"
          app:itemIconTint="@color/bottom_nav_icon_color"
          app:layout_constraintBottom_toBottomOf="parent"
-         app:itemRippleColor="@color/gradientStartColor"
+         app:itemRippleColor="@color/colorPrimaryAccent"
          app:itemActiveIndicatorStyle="@color/colorPrimaryDark" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
