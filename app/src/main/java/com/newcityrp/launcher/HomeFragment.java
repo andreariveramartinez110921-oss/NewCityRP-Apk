@@ -25,6 +25,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import android.content.Intent;
 
+import com.joom.paranoid.Obfuscate;
+
+@Obfuscate
 public class HomeFragment extends Fragment {
 
     private HttpClient httpClient;

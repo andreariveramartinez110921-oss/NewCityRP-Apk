@@ -7,6 +7,9 @@ import android.view.MotionEvent;
 
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.joom.paranoid.Obfuscate;
+
+@Obfuscate
 public class CustomRecyclerView extends RecyclerView {
     private boolean mEnableScrolling = true;
 

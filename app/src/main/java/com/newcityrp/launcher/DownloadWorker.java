@@ -5,13 +5,14 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
-import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.work.Data;
 import androidx.work.ForegroundInfo;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
+
+import com.joom.paranoid.Obfuscate;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -22,17 +23,7 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicReference;
 
-/**
- * Worker that downloads missing files and reports progress to WorkManager Progress + notification.
- * Inputs: none (it reads URLs from SharedPreferences same as your DownloadHelper).
- * Progress keys (Data):
- *  - overall_percent (int)
- *  - file_percent (int)
- *  - file_name (String)
- *  - downloaded_size (String)
- *  - speed (String)
- *  - eta (String)
- */
+@Obfuscate
 public class DownloadWorker extends Worker {
     public static final String PROGRESS_OVERALL = "overall_percent";
     public static final String PROGRESS_FILE = "file_percent";

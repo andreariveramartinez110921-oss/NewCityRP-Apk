@@ -1,10 +1,13 @@
 package com.newcityrp.launcher;
 
 import android.content.Context;
+
+import com.joom.paranoid.Obfuscate;
+
 import org.json.JSONObject;
 import org.json.JSONException;
-import java.io.IOException;
 
+@Obfuscate
 public class ServerListRepository {
     private static final long CACHE_EXPIRY_TIME = 3600 * 1000; // 1 hour in milliseconds
 

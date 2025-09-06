@@ -18,8 +18,11 @@ import java.util.List;
 import android.widget.EditText;
 import android.content.SharedPreferences;
 import com.google.android.material.button.MaterialButton;
+import com.joom.paranoid.Obfuscate;
+
 import java.util.regex.Pattern;
 
+@Obfuscate
 public class FavoriteFragment extends Fragment {
 
     private ServerListRepository serverListRepository;

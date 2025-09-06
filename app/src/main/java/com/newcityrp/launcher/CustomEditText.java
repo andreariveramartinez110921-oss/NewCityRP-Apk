@@ -6,9 +6,9 @@ import android.util.AttributeSet;
 import android.view.KeyEvent;
 import android.widget.EditText;
 
-import com.nvidia.devtech.NvEventQueueActivity;
-import com.newcityrp.launcher.GTASA;
+import com.joom.paranoid.Obfuscate;
 
+@Obfuscate
 @SuppressLint("AppCompatCustomView")
 public class CustomEditText extends EditText {
     private Context mContext = null;

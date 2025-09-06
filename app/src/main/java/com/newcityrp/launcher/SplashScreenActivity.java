@@ -14,16 +14,12 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.AsyncTask;
 import android.text.InputType;
-import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 
-// Import your custom classes
-import com.newcityrp.launcher.AlertManager;
-import com.newcityrp.launcher.Server;
-import com.newcityrp.launcher.ServerJoinHelper;
-import com.newcityrp.launcher.FavoriteManager;
+import com.joom.paranoid.Obfuscate;
 
+@Obfuscate
 public class SplashScreenActivity extends AppCompatActivity {
 
     private TextView versionText;
@@ -37,6 +33,17 @@ public class SplashScreenActivity extends AppCompatActivity {
 
         versionText = findViewById(R.id.version_text);
         versionText.setText("v" + getAppVersion());
+
+        boolean signedOk = UtilManager.verifySigningCertificate(this, "6b7427c5ec5d4e8e35e04295846081552bd96b1db63bfa8bca6c7eafcabc07dd");
+        if (!signedOk) {
+            new CustomDialog(this)
+                    .setTitle("Tamper detected")
+                    .setCancelable(false)
+                    .setMessage("Application integrity check failed. Please reinstall from official source.")
+                    .setPositiveButton("Exit", v -> finishAffinity())
+                    .show();
+            return;
+        }
 
         alertManager = new AlertManager(this);
 

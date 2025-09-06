@@ -26,6 +26,7 @@ import androidx.cardview.widget.CardView;
 import androidx.core.content.FileProvider;
 
 import com.google.android.material.button.MaterialButton;
+import com.joom.paranoid.Obfuscate;
 
 import org.json.JSONObject;
 
@@ -36,6 +37,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
+@Obfuscate
 public class AppUpdateManager {
     private static final String TAG = "AppUpdateManager";
 

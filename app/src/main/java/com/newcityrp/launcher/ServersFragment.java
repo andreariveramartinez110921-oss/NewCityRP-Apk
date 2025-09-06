@@ -17,7 +17,8 @@ import android.content.SharedPreferences;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButton;
-import com.squareup.picasso.Picasso; // Add this dependency for image loading
+import com.joom.paranoid.Obfuscate;
+import com.squareup.picasso.Picasso;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -25,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
+@Obfuscate
 public class ServersFragment extends Fragment {
 
     private ServerListRepository serverListRepository;

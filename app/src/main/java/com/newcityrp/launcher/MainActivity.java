@@ -17,8 +17,11 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.viewpager2.widget.ViewPager2;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.joom.paranoid.Obfuscate;
+
 import java.util.Map;
 
+@Obfuscate
 public class MainActivity extends AppCompatActivity {
 
     private ViewPager2 viewPager;

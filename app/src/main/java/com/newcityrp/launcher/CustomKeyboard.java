@@ -3,7 +3,6 @@ package com.newcityrp.launcher;
 import android.app.Activity;
 import android.content.Context;
 import android.text.Editable;
-import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;

@@ -7,8 +7,11 @@ import android.content.SharedPreferences;
 
 import androidx.work.WorkManager;
 
+import com.joom.paranoid.Obfuscate;
+
 import java.util.UUID;
 
+@Obfuscate
 public class CancelDownloadReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {

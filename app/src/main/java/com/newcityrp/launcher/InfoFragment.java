@@ -17,10 +17,14 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+
+import com.joom.paranoid.Obfuscate;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+@Obfuscate
 public class InfoFragment extends Fragment {
 
     private InfoRepository infoRepository;

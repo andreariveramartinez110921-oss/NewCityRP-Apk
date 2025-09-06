@@ -12,8 +12,12 @@ import androidx.core.app.NotificationManagerCompat;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.core.content.ContextCompat;
 import androidx.core.app.ActivityCompat;
+
+import com.joom.paranoid.Obfuscate;
+
 import java.util.Map;
 
+@Obfuscate
 public class PermissionHelper {
 
     private final Context context;

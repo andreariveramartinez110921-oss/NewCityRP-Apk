@@ -17,6 +17,9 @@ import java.util.zip.ZipEntry;
 
 import androidx.core.content.FileProvider;
 
+import com.joom.paranoid.Obfuscate;
+
+@Obfuscate
 public class LogManager {
     private static final String TAG = "LogManager";
     private static final String LOG_FILE_NAME = "app_log.txt";

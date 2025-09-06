@@ -7,6 +7,9 @@ import android.opengl.EGLDisplay;
 import android.opengl.EGLSurface;
 import android.opengl.GLES20;
 
+import com.joom.paranoid.Obfuscate;
+
+@Obfuscate
 public class GpuInfoHelper {
 
     public static String getGpuRenderer() {

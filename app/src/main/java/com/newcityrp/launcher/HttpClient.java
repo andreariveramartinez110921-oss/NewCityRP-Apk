@@ -3,10 +3,14 @@ package com.newcityrp.launcher;
 import java.util.Scanner;
 import java.net.HttpURLConnection;
 import android.content.Context;
+
+import com.joom.paranoid.Obfuscate;
+
 import org.json.JSONObject;
 import org.json.JSONException;
 import java.net.URL;
 
+@Obfuscate
 public class HttpClient {
     private static final String BASE_URL = "https://rjryt.github.io/samp/";
     private Context context;

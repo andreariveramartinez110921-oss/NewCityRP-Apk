@@ -11,7 +11,9 @@ import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.button.MaterialButton;
+import com.joom.paranoid.Obfuscate;
 
+@Obfuscate
 public class CustomDialog {
 
     private final Dialog dialog;

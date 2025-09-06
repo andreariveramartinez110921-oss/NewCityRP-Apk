@@ -16,7 +16,9 @@ import android.widget.TextView;
 import androidx.constraintlayout.widget.ConstraintLayout;
 
 import com.facebook.shimmer.ShimmerFrameLayout;
+import com.joom.paranoid.Obfuscate;
 
+@Obfuscate
 public class LoadingScreen {
 
     private final Activity activity;
@@ -71,7 +73,7 @@ public class LoadingScreen {
             }
         } catch (Exception e) {
             // fallback if anything goes wrong
-            if (versionInfo != null) versionInfo.setText("vUnknown");
+            if (versionInfo != null) versionInfo.setText("v1.0");
         }
 
         // logo pop animation

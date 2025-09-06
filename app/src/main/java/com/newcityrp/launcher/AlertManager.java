@@ -21,11 +21,14 @@ import android.widget.ImageView;
 
 import androidx.cardview.widget.CardView;
 
+import com.joom.paranoid.Obfuscate;
+
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
 
+@Obfuscate
 public class AlertManager {
     private final Activity activity;
     private final Queue<Alert> alertQueue = new LinkedList<>();

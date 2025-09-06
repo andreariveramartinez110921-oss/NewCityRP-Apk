@@ -18,10 +18,14 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import android.os.Handler;
 import android.os.Looper;
+
+import com.joom.paranoid.Obfuscate;
+
 import java.io.FileOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 
+@Obfuscate
 class DownloadHelper {
 
     private final Context context;

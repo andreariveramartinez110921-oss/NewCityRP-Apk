@@ -8,6 +8,9 @@ import android.widget.Button;
 import android.os.Bundle;
 import android.view.View;
 
+import com.joom.paranoid.Obfuscate;
+
+@Obfuscate
 public class GameDataSelectionActivity extends AppCompatActivity {
 
     Button liteButton, fullButton;

@@ -2,6 +2,8 @@ package com.newcityrp.launcher;
 
 import android.content.Context;
 
+import com.joom.paranoid.Obfuscate;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -9,6 +11,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
+@Obfuscate
 public class CacheManager {
     
     private static final String CACHE_DIR = "cache"; // Directory to store cache files

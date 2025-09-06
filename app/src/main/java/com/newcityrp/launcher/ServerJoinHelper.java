@@ -3,13 +3,14 @@ package com.newcityrp.launcher;
 import android.content.SharedPreferences;
 import android.content.Context;
 import android.content.Intent;
-import org.json.JSONException;
-import org.json.JSONObject;
+
+import com.joom.paranoid.Obfuscate;
 
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 
+@Obfuscate
 public class ServerJoinHelper {
 
     private Context context;

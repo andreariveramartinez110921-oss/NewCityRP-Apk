@@ -23,9 +23,11 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 import com.google.common.primitives.Ints;
+import com.joom.paranoid.Obfuscate;
 
 import java.io.File;
 
+@Obfuscate
 public class SettingsFragment extends Fragment {
 
     private SharedPreferences preferences;

@@ -18,8 +18,12 @@ import androidx.work.NetworkType;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
+
+import com.joom.paranoid.Obfuscate;
+
 import java.util.UUID;
 
+@Obfuscate
 public class GameFileUpdateActivity extends AppCompatActivity {
 
     public static final String DOWNLOAD_WORK_NAME = "samp_game_file_download";

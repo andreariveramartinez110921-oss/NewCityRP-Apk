@@ -1,8 +1,10 @@
 package com.newcityrp.launcher;
 
 import android.content.Context;
+
+import com.joom.paranoid.Obfuscate;
+
 import java.io.IOException;
-import java.io.UnsupportedEncodingException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
@@ -16,6 +18,7 @@ import java.util.Arrays;
 import java.util.Random;
 import java.util.StringTokenizer;
 
+@Obfuscate
 public final class ServerQuery {
     private DatagramSocket socket = null;
     private InetAddress serverAddress = null;

@@ -1,7 +1,10 @@
 package com.newcityrp.launcher;
 
+import com.joom.paranoid.Obfuscate;
+
 import java.util.Objects;
 
+@Obfuscate
 public class Server {
     private String name;
     private String ip;

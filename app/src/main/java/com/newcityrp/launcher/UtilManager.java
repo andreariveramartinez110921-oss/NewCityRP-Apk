@@ -6,8 +6,14 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageInfo;
-import java.io.File;
+import android.content.pm.Signature;
 
+import com.joom.paranoid.Obfuscate;
+
+import java.io.File;
+import java.security.MessageDigest;
+
+@Obfuscate
 class UtilManager {
 
     private final Context context;
@@ -93,4 +99,43 @@ class UtilManager {
         File gameFilesCheck = new File(context.getExternalFilesDir(null), "texdb/gta3.img");
         return gameFilesCheck.exists();
     }
+
+    /**
+     * Compute SHA-256 of first signing certificate and compare to expected hex string.
+     */
+    public static boolean verifySigningCertificate(Context context, String expectedSha256Hex) {
+        try {
+            PackageInfo packageInfo = context.getPackageManager().getPackageInfo(
+                    context.getPackageName(),
+                    PackageManager.GET_SIGNING_CERTIFICATES
+            );
+
+            if (packageInfo == null) return false;
+
+            Signature[] signatures;
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                // Android P+ supports signingInfo
+                signatures = packageInfo.signingInfo.getApkContentsSigners();
+            } else {
+                signatures = packageInfo.signatures;
+            }
+
+            if (signatures == null || signatures.length == 0) return false;
+
+            byte[] certBytes = signatures[0].toByteArray();
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] sha = digest.digest(certBytes);
+            StringBuilder hex = new StringBuilder();
+            for (byte b : sha) {
+                hex.append(String.format("%02x", b & 0xff));
+            }
+            String actualHex = hex.toString();
+            // Compare in constant-time? simple equals is fine for fingerprint.
+            return expectedSha256Hex.equalsIgnoreCase(actualHex);
+        } catch (Exception e) {
+            // Log, but do not show stack in production
+            return false;
+        }
+    }
+
 }

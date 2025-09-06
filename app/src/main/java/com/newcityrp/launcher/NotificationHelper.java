@@ -10,8 +10,11 @@ import android.os.Build;
 import androidx.core.app.NotificationCompat;
 import android.util.Log;
 
+import com.joom.paranoid.Obfuscate;
+
 import java.util.UUID;
 
+@Obfuscate
 public class NotificationHelper {
 
     private static final String CHANNEL_ID = "greeting_channel";

@@ -4,12 +4,14 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import com.google.gson.Gson;
+import com.joom.paranoid.Obfuscate;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.List;
 
+@Obfuscate
 public class FavoriteManager {
     private static final String FAVORITES_PREF = "favorites_pref";
     private static final String FAVORITES_KEY = "favorite_servers";
