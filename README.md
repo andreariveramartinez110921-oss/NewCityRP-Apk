@@ -4,7 +4,7 @@ A custom Android client for the New City Roleplay SA-MP (San Andreas Multiplayer
 
 [![Android](https://img.shields.io/badge/Android-API%2026%2B-brightgreen.svg?style=flat)](https://developer.android.com/about/versions)
 [![Gradle](https://img.shields.io/badge/Gradle-8.1.0-blue.svg?style=flat)](https://gradle.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
 [![Java](https://img.shields.io/badge/Java-11-orange.svg?style=flat)](https://www.java.com/)
 [![C++](https://img.shields.io/badge/C%2B%2B-NDK%20R26-red.svg?style=flat)](https://developer.android.com/ndk)
 
@@ -301,13 +301,15 @@ Please follow the existing code style and keep changes focused. For native code 
 
 ## License
 
-This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
+This project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. See the [LICENSE](LICENSE) file for details.
+
+The AGPL is a strong copyleft license. If you modify this software and make it available over a network (e.g., as a hosted service), you must release your modified source code under the same license.
 
 ---
 
 ## Credits
 
-- **RJRYT** — Developer
+- **RJRYT** — Main Developer. *Visit [rjryt.com](https://rjryt.com)*
 - **SA-MP Team** — San Andreas Multiplayer client foundation
 - **Opus Codec** — Audio encoding for voice chat
 - **Firebase** — Crashlytics and Analytics
