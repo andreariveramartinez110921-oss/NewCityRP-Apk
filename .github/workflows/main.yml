@@ -6,6 +6,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        - name: Fix include case
+        run: python3 fix_case.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
