@@ -22,3 +22,9 @@ for p in files:
     if n != s:
         open(p, 'w').write(n)
         print('fixed', p)
+for p in files:
+    d, b = os.path.split(p)
+    l = b.lower()
+    if b != l and not os.path.exists(os.path.join(d, l)):
+        os.symlink(b, os.path.join(d, l))
+        print('link', d, l)
